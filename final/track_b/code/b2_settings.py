@@ -15,7 +15,7 @@ Per setting it also records the plan.md section 4 notion: whether an intermediat
 (phi*_c < min(phi*_1, phi*_n) - 1e-4) and, at that c's tipping point, in the single firm
 (C_c < min(C_1, C_n)). For n = 4, k = 2 it adds Track A's closed-form window test at the pairs tipping point.
 
-Usage:  python3 b2_settings.py      (writes ../results/b2_settings.json; slow, about 10-15 minutes)
+Usage:  python3 b2_settings.py      (writes ../results/b2_settings.json; about 5 minutes)
 """
 import json
 import os
@@ -34,6 +34,13 @@ NS, MS, XS = (2, 4, 6, 8), (1, 2, 3), (0.6, 0.7, 0.8, 0.9, 0.95, 1.0)
 REV_TOL = 1e-4        # same tolerance as model.refinement_violations, so the 72 is the paper's 72
 PHI_TOL = 1e-9        # tipping points to 1e-9, so r at the tipping point is close to the tangency value
 HYP_EPS = 1e-9        # coverage margin must exceed this to count as "hypothesis holds" (ties are not strict)
+
+
+def to_json(o):
+    """json.dump default: numpy scalars (np.bool_, np.float64) to plain Python values."""
+    if isinstance(o, np.generic):
+        return o.item()
+    raise TypeError(f"not JSON serializable: {type(o).__name__}")
 
 
 def settings(k_min=2):
@@ -126,7 +133,7 @@ def main():
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w") as f:
         json.dump(dict(grid=dict(n=NS, m=MS, x=XS, k="2..n"), tolerances=dict(reversal=REV_TOL, phi=PHI_TOL,
-                       hypothesis=HYP_EPS), summary=summary, settings=rows), f, indent=1)
+                       hypothesis=HYP_EPS), summary=summary, settings=rows), f, indent=1, default=to_json)
     print(json.dumps({k: v for k, v in summary.items() if not isinstance(v, list)}, indent=1))
     print(f"hypothesis without reversal: {len(summary['pairs_hypothesis_without_reversal'])} (Theorem B: must be 0)")
     print(f"reversal without hypothesis: {len(summary['pairs_reversal_without_hypothesis'])}")

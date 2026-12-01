@@ -62,10 +62,11 @@ def build(fig_path=FIG, res_path=RES, n_phi=80, n_grid=400):
     ax.plot(ss, [lemma_a_window_n4k2(v)[0] for v in ss], color=MUTED, lw=0.8, ls="--")
     ax.axhline(2 / 3, color=MUTED, lw=0.8, ls="--")
     ax.text(0.515, 0.672, "p = 2/3", color=MUTED, fontsize=7, va="bottom")
-    ax.text(0.93, 0.50, "pairs\nworst", color=ORANGE, fontsize=7, ha="center", va="center")
+    ax.text(0.93, 0.50, "pairs worst\nfor one firm", color=ORANGE, fontsize=7, ha="center", va="center")
     for (c, label), path in zip(GEOS, paths):
         ax.plot(path["s"], path["p"], color=COLORS[c], label=label)
         ax.plot(path["s"][-1], path["p"][-1], "o", color=COLORS[c], ms=3.5)
+    ax.plot([], [], "o", color=MUTED, ms=3.5, label="network tipping point")
     ax.set_xlim(*S_LIM)
     ax.set_ylim(*P_LIM)
     ax.set_xlabel("region survival  s = 1 − φ")

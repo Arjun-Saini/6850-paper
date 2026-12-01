@@ -1,0 +1,170 @@
+{
+ "definition": "interior_worst: some c with 1 < c < n, c | n, has C_c(s, p) < min(C_1(s, p), C_n(s, p))",
+ "s_range": [
+  0.5,
+  0.99
+ ],
+ "p_range": [
+  0.3,
+  0.99
+ ],
+ "grid_spacing": "numpy.linspace, endpoints included",
+ "counts": [
+  {
+   "n": 4,
+   "k": 2,
+   "grid": [
+    50,
+    70
+   ],
+   "interior_worst": 754,
+   "points": 3500
+  },
+  {
+   "n": 6,
+   "k": 2,
+   "grid": [
+    40,
+    40
+   ],
+   "interior_worst": 283,
+   "points": 1600
+  },
+  {
+   "n": 6,
+   "k": 3,
+   "grid": [
+    40,
+    40
+   ],
+   "interior_worst": 606,
+   "points": 1600
+  },
+  {
+   "n": 8,
+   "k": 2,
+   "grid": [
+    40,
+    40
+   ],
+   "interior_worst": 83,
+   "points": 1600
+  },
+  {
+   "n": 8,
+   "k": 4,
+   "grid": [
+    40,
+    40
+   ],
+   "interior_worst": 543,
+   "points": 1600
+  },
+  {
+   "n": 12,
+   "k": 3,
+   "grid": [
+    40,
+    40
+   ],
+   "interior_worst": 222,
+   "points": 1600
+  },
+  {
+   "n": 12,
+   "k": 6,
+   "grid": [
+    40,
+    40
+   ],
+   "interior_worst": 616,
+   "points": 1600
+  },
+  {
+   "n": 4,
+   "k": 1,
+   "grid": [
+    40,
+    40
+   ],
+   "interior_worst": 0,
+   "points": 1600
+  },
+  {
+   "n": 6,
+   "k": 1,
+   "grid": [
+    40,
+    40
+   ],
+   "interior_worst": 0,
+   "points": 1600
+  },
+  {
+   "n": 8,
+   "k": 1,
+   "grid": [
+    40,
+    40
+   ],
+   "interior_worst": 0,
+   "points": 1600
+  },
+  {
+   "n": 12,
+   "k": 1,
+   "grid": [
+    40,
+    40
+   ],
+   "interior_worst": 0,
+   "points": 1600
+  }
+ ],
+ "window_n4k2": [
+  {
+   "s": 0.6,
+   "numeric": [],
+   "closed_form": null
+  },
+  {
+   "s": 0.8,
+   "numeric": [
+    [
+     0.44793725368811244,
+     0.6666666666666664
+    ]
+   ],
+   "closed_form": [
+    0.447937253688113,
+    0.6666666666666666
+   ]
+  },
+  {
+   "s": 0.9,
+   "numeric": [
+    [
+     0.3814487967806057,
+     0.6666666666666663
+    ]
+   ],
+   "closed_form": [
+    0.38144879678060456,
+    0.6666666666666666
+   ]
+  },
+  {
+   "s": 0.95,
+   "numeric": [
+    [
+     0.35565303591883946,
+     0.6666666666666646
+    ]
+   ],
+   "closed_form": [
+    0.35565303591883995,
+    0.6666666666666666
+   ]
+  }
+ ]
+}

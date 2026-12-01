@@ -88,13 +88,17 @@ def test_b2_base_case():
     assert r["phi_star"]["4"] == pytest.approx(0.1946, abs=1e-4)
     assert r["phi_star"]["2"] == pytest.approx(0.1705, abs=1e-4)
     assert r["phi_star"]["1"] == pytest.approx(0.1946, abs=1e-4)
-    assert r["r_tip"]["2"] == pytest.approx(0.6787, abs=1e-3)
+    # exact tangency (F = r and F' = 1 solved directly): phi*_P = 0.1705407091, r_P = 0.6778020, p_P = 0.6100218.
+    # Track A's 0.6787 / F_coloc 0.6910 / F_spread 0.6975 come from phi* bisected only to 1e-6; plan.md's
+    # 0.678 / 0.690 / 0.696 are the correct ones.
+    assert r["phi_star"]["2"] == pytest.approx(0.1705407091, abs=1e-8)
+    assert r["r_tip"]["2"] == pytest.approx(0.6778020, abs=5e-5)
     assert r["active"] and r["reversal"] and r["predicted"]
     pq = {(q["c"], q["c2"]): q for q in r["pairs"]}
     assert pq[(1, 2)]["reversal"] and pq[(1, 2)]["hypothesis"]
     assert not pq[(2, 4)]["reversal"] and not pq[(2, 4)]["hypothesis"]
-    # Track A's numbers at the pairs tangency: F_coloc(r_P) = 0.6910; the margin is F_coloc - r_P
-    assert pq[(1, 2)]["cov_margin"] == pytest.approx(0.6910 - 0.6787, abs=1e-3)
+    # margin = C_coloc - C_pairs at the pairs tangency = F_coloc(r_P) - r_P = 0.6902358 - 0.6778020
+    assert pq[(1, 2)]["cov_margin"] == pytest.approx(0.6902358 - 0.6778020, abs=1e-4)
     (inter,) = r["interior"]
     assert inter["network_worst"] and inter["firm_worst"] and inter["in_lemma_a_window"]
     # Theorem B: hypothesis implies reversal, pair by pair
@@ -121,6 +125,16 @@ def test_pairs_x1_exact_tangency():
     assert float(cov(2, s, p)) == pytest.approx(p, abs=1e-14)
     assert float((cov(2, s, p + h) - cov(2, s, p - h)) / (2 * h)) == pytest.approx(1.0, abs=1e-8)
     assert float(cov(1, s, p)) == pytest.approx(p, abs=1e-14)   # co-location ties there too
+
+
+def test_b2_output_serializes():
+    """The saved JSON must round-trip (numpy bools and floats included)."""
+    import json
+    from b2_settings import analyze, summarize, to_json
+    rows = [analyze(4, 2, 1, 0.9), analyze(4, 2, 1, 1.0)]
+    back = json.loads(json.dumps(dict(summary=summarize(rows), settings=rows), default=to_json))
+    assert back["settings"][0]["pairs"][0]["reversal"] in (True, False)
+    assert back["summary"]["reversal"] == 2
 
 
 def test_b2_k1_never_reverses():
@@ -163,10 +177,10 @@ def test_b2_grid_matches_trap_scan():
 
 @pytest.mark.skipif(os.environ.get("RUN_SLOW") != "1", reason="full B2 scan; set RUN_SLOW=1")
 def test_b2_full_scan_counts():
-    """The paper's 72 of 109, and Theorem B's implication on every pair."""
+    """72 reversals among 110 settings (the paper says 109), and Theorem B's implication on every pair."""
     from b2_settings import analyze, settings, summarize
     s = summarize([analyze(*st) for st in settings()])
-    assert s["active"] == 109
+    assert s["active"] == 110          # the paper says 109; the recount is 110 (see README)
     assert s["reversal"] == 72
     assert s["pairs_hypothesis_without_reversal"] == []
 
@@ -181,3 +195,25 @@ def test_b3_figure_builds_and_pairs_tip_in_window(tmp_path):
     assert by_c[2]["phi_star"] < min(by_c[1]["phi_star"], by_c[4]["phi_star"])
     lo, hi = lemma_a_window_n4k2(by_c[2]["s"])
     assert lo < by_c[2]["p"] < hi
+
+
+def test_b2_base_case_exact_tangency(tmp_path):
+    """Exact pairs tangency for n = 4, k = 2, m = 1, x = 0.9, and Track A's numbers as the tol = 1e-6 artifact."""
+    from b2_base_case import build
+    r = build(out=str(tmp_path / "b2_base_case.json"))
+    tp = r["tipping_points"]
+    for t in tp.values():
+        assert abs(t["residual_F"]) < 1e-12 and abs(t["residual_dF"]) < 1e-9
+    assert tp["2"]["phi_star"] == pytest.approx(0.1705407091, abs=1e-9)
+    assert tp["2"]["r_tip"] == pytest.approx(0.6778020, abs=1e-7)
+    assert tp["1"]["phi_star"] == pytest.approx(r["closed_form_phi_star"]["colocated"], abs=1e-5)
+    assert tp["4"]["phi_star"] == pytest.approx(r["closed_form_phi_star"]["spread"], abs=1e-5)
+    assert r["F_at_pairs_tip"]["4"] == pytest.approx(0.696428, abs=1e-6)
+    assert r["F_at_pairs_tip"]["1"] == pytest.approx(0.690236, abs=1e-6)
+    tb = r["theorem_b"]
+    assert tb["coloc_vs_pairs"]["hypothesis"] and tb["coloc_vs_pairs"]["reversal"]
+    assert not tb["pairs_vs_spread"]["hypothesis"] and not tb["pairs_vs_spread"]["reversal"]
+    loose = r["bisection_sensitivity"][0]
+    assert loose["tol"] == 1e-6 and loose["r_tip"] == pytest.approx(0.6787, abs=1e-4)
+    assert loose["F_at_r"]["4"] == pytest.approx(0.6975, abs=1e-4)
+    assert loose["F_at_r"]["1"] == pytest.approx(0.6910, abs=1e-4)
