@@ -1,0 +1,59 @@
+{
+ "quick": false,
+ "steps": [
+  {
+   "step": "r1",
+   "status": 0,
+   "seconds": 39.7,
+   "finished": "2026-12-04 04:08:01"
+  },
+  {
+   "step": "r2",
+   "status": 0,
+   "seconds": 79.7,
+   "finished": "2026-12-04 04:09:21"
+  },
+  {
+   "step": "r5",
+   "status": 0,
+   "seconds": 20.4,
+   "finished": "2026-12-04 04:20:19"
+  },
+  {
+   "step": "r4",
+   "status": 0,
+   "seconds": 91.4,
+   "finished": "2026-12-04 04:22:44"
+  },
+  {
+   "step": "r6",
+   "status": 0,
+   "seconds": 57.2,
+   "finished": "2026-12-04 04:23:41"
+  },
+  {
+   "step": "fig2",
+   "status": 0,
+   "seconds": 12.1,
+   "finished": "2026-12-04 04:23:53"
+  },
+  {
+   "step": "slow",
+   "status": 0,
+   "seconds": 304.1,
+   "finished": "2026-12-04 04:29:00"
+  },
+  {
+   "step": "r3",
+   "status": 0,
+   "seconds": 54.9,
+   "finished": "2026-12-04 04:30:51"
+  },
+  {
+   "step": "fig3",
+   "status": 0,
+   "seconds": 2.4,
+   "finished": "2026-12-04 04:30:53"
+  }
+ ]
+}

@@ -22,6 +22,51 @@ python3 -m pytest final/track_b/tests                 # fast checks (~10 s)
 RUN_SLOW=1 python3 -m pytest final/track_b/tests      # adds the full B2 scan (asserts 110 / 72)
 ```
 
+## Robustness R1–R6 and figures 2–3 (run Dec 4)
+
+One command runs everything and logs each step's status and time to `results/run_log.json`. A failed step is logged and the run carries on.
+
+```
+python3 final/track_b/code/run_remaining.py              # all steps, ~25-35 min on 10 cores
+python3 final/track_b/code/run_remaining.py r1 r2 r5     # just some steps
+python3 final/track_b/code/run_remaining.py --quick      # smoke run (~1 min) into results/quick/ (git-ignored)
+```
+
+| Step | Relaxation (plan.md §5.5) | Script | Output | Est. time (10 cores) |
+|---|---|---|---|---|
+| r1 | Capacities: i.i.d. Gamma, mean 1, CV 0–1; covered iff usable capacity ≥ k − ½ (CV = 0 is the paper's model) | `code/robustness.py r1` | `results/r1_capacity.json` | ~3 min |
+| r2 | Partial damage: a hit region knocks out each supplier with probability δ (δ = 1 is the paper's model) | `code/robustness.py r2` | `results/r2_partial_damage.json` | ~4 min |
+| r5 | Cycles: all firms buy from one shared population (so chains can loop), Pareto(α) supplier popularity, α ∈ {uniform, 2.5, 1.5, 1.25}; N = 20,000, G = 2,000, 40 networks per point | `code/r5_cycles.py` | `results/r5_cycles.json` | ~10 min |
+| r3 | Unequal clusters: φ\* for every partition of n ∈ {4, 6, 8} | `code/robustness.py r3` | `results/r3_unequal_clusters.json` | ~4 min |
+| r4 | Mixed geographies: share of co-located / pairs / spread firms on a 0.05 simplex grid (n = 4, k = 2) | `code/robustness.py r4` | `results/r4_mixed_geographies.json` | ~2 min |
+| r6 | Correlated shocks: clusters on a ring of adjacent regions, spillover ρ at the same marginal φ (ρ = 0 is the paper's model) | `code/robustness.py r6` | `results/r6_correlated_shocks.json` | ~6 min |
+| fig2 | Figure 2: φ\* vs c, n = 12, k = 1–4, m = 1, 2 | `code/fig_phi_vs_c.py` | `figures/fig_phi_vs_c.pdf` | ~1 min |
+| fig3 | Figure 3: robustness panel from the r*.json files | `code/fig_robustness.py` | `figures/fig_robustness_m{1,2}.pdf` | seconds |
+| slow | Full tests including the B2 rescan (`RUN_SLOW=1`) | `tests/` | (pass/fail) | ~5 min |
+
+The times above are the original estimates; the actual times are in `results/run_log.json` (about 11 minutes in total, 5 of them the full tests).
+
+All of R1–R4 and R6 use one engine, `code/robust_core.py`. Each relaxation at its baseline level reduces exactly to `model.F` (`tests/test_robustness.py`). R1, R2 and R6 each save two things:
+- `curves`: base-case φ\*_c against the level (n = 4, k = 2, x = 0.9, m = 1 and 2).
+- `grid_summary`: the full B2 grid at a few levels, with the number of baseline reversals kept and new ones. The baseline rows reproduce B2's 110 active settings and 72 reversals.
+
+R5 reuses the exploratory simulator's supplier sampling and E3/E5's nested-hit bisection, so its φ\*_sim is comparable to the paper's finite-network numbers.
+
+## Robustness results (Dec 4)
+
+All steps and all 51 tests pass. "Base case" is n = 4, k = 2, m = 1, x = 0.9, where φ\* = 0.1946 (together), 0.1705 (pairs), 0.1946 (spread). With m = 2 the base case has no reversal even in the paper's model.
+
+| Check | Does the reversal survive? | Evidence |
+|---|---|---|
+| R1 capacities | Yes | Pairs stay worst in the base case until every φ\* reaches 0 at CV = 1. Grid reversals: 72 → 71 / 56 / 43 / 20 at CV 0.1 / 0.25 / 0.5 / 1, while active settings fall 110 → 110 / 94 / 75 / 39 |
+| R2 partial damage | Fades | Base case: pairs stop being worst between δ = 0.85 and 0.8. Grid reversals: 72 → 66 / 57 / 40 / 18 at δ = 0.95 / 0.9 / 0.8 / 0.6 |
+| R3 unequal clusters | Stronger | 3+1 has φ\* = 0.1617, below 2+2. Moving one supplier to a second region lowers φ\* below co-location in 110 of 110 active settings; proof in `notes/one_supplier_moved.md` |
+| R4 mixed geographies | Yes | The worst mix is all firms using pairs (m = 1); 229 of 231 mixes are below both extremes |
+| R5 cycles | Yes | Pairs 0.171–0.174 vs 0.195–0.198 for the others, for every popularity tail; close to the tree values |
+| R6 correlated shocks | Changes | Base case: above a spillover of about 0.2, full spreading becomes worst and co-location best. On the grid, the settings where an intermediate split is worst fall 72 → 43 at ρ = 1, but reversals of any kind rise 72 → 98 |
+
+R5 originally hung: redrawing suppliers until they are distinct almost never ends when one firm holds nearly all of a region's popularity. `r5_cycles.py` now draws the set directly from the same distribution (tested).
+
 ## Results (Nov 22)
 
 **B1.** The §4 grid counts reproduce exactly: n = 4, k = 2: 754 / 3500; (6, 2) 283, (6, 3) 606, (8, 2) 83, (8, 4) 543, (12, 3) 222, (12, 6) 616 out of 1600; k = 1: 0 for every n. The numeric window edges match Track A's closed form to about 1e-15.
