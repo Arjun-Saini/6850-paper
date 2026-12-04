@@ -98,3 +98,14 @@ def test_r5_subset_draw_matches_redrawing():
         s = np.sort(picks, axis=1)
         return np.bincount(s[:, 0] * 5 + s[:, 1], minlength=25) / len(s)
     assert np.abs(share(new) - share(old)).max() < 0.006
+
+
+def test_diversification_working_share():
+    """The share of firms working matches the paper's model, and a simulated network matches both."""
+    from diversification import simulate_share, working_share
+    from model import rho
+    for c in (1, 2, 12):
+        share = working_share(equal(12, c), 4, 1, 0.9, 0.2)
+        assert share == pytest.approx(rho(0.9, 1, 12, 4, c, 0.2), abs=1e-5)
+        run = simulate_share(dict(sizes=equal(12, c), k=4, m=1, x=0.9, phi=0.2, delta=1.0, seed=0))
+        assert run["share"] == pytest.approx(share, abs=0.01)

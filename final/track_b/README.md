@@ -52,6 +52,25 @@ All of R1–R4 and R6 use one engine, `code/robust_core.py`. Each relaxation at 
 
 R5 reuses the exploratory simulator's supplier sampling and E3/E5's nested-hit bisection, so its φ\*_sim is comparable to the paper's finite-network numbers.
 
+## Diversification experiments (Dec 4): the main result
+
+Does spreading suppliers across regions help? Two outcomes: the share of firms still working after a shock, and the shock that collapses the network. Main setting: n = 12 suppliers, k = 4 needed, m = 1 input, x = 0.9.
+
+```
+python3 final/track_b/code/diversification.py        # ~2 min, writes results/diversification.json
+python3 final/track_b/code/fig_diversification.py    # fig_tradeoff, fig_when, fig_amount
+```
+
+1. **A second region only helps if it can keep a firm running by itself** (`fig_amount.pdf`). Moving 1 to 3 of the 12 suppliers (fewer than the 4 needed) gives no benefit in a moderate shock (68.6% → 68.4% of firms working) and lowers the collapse point (0.427 → 0.362). Moving 4 or more raises the working share, to 79.5% at an even split.
+2. **Partial spreading can trade everyday protection for an earlier collapse** (`fig_tradeoff.pdf`, `fig_when.pdf`). With two regions, more firms work in every shock up to about 0.34, but the network collapses at 0.348 instead of 0.427. Across 29 settings (116 comparisons of a partial split with one region): 73 better or same on both outcomes, 32 trade-offs, 11 worse on both. Trade-offs start at k = 2 with one input and at k = 4 or 5 with more inputs; two regions are worse on both once firms need half their suppliers or more.
+3. **Spreading fully never did worse than one region** on either outcome, in all 104 settings (n = 12 with x = 0.7, 0.9, 1.0; n = 8 with x = 0.9). This assumes regions fail independently: under correlated shocks (R6) full spreading can be the worst choice.
+
+**Simulation.** Networks of 50,000 firms (10 per point) match the solved curves to within 0.004.
+
+**Partial damage.** The trade-off fades as a hit region keeps more suppliers: comparisons that are a trade-off or worse go 43 → 28 → 17 → 3 of 116 as the share lost goes 100% → 90% → 80% → 60%. In the main setting it is gone at 80%.
+
+"Moderate shock" is half of the earliest collapse point being compared; a quarter or three quarters gives nearly the same counts.
+
 ## Robustness results (Dec 4)
 
 All steps and all 51 tests pass. "Base case" is n = 4, k = 2, m = 1, x = 0.9, where φ\* = 0.1946 (together), 0.1705 (pairs), 0.1946 (spread). With m = 2 the base case has no reversal even in the paper's model.
