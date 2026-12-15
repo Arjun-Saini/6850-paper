@@ -1,0 +1,51 @@
+% Section 6 (Track A, Kris). Trimmed Dec 15 to fit the 15-page limit.
+% Source: final/track_a/results/large_n.json.
+\section{The Large-\texorpdfstring{$n$}{n} Limit: More Redundancy Does Not Remove the Reversal}\label{sec:largen}
+
+One might expect the reversal to fade as firms add suppliers. Let $n$ grow with $c$ clusters and a fixed share $\alpha=k/n$ of suppliers needed. A surviving cluster then has about $bp$ usable suppliers, and the input is covered when at least $\lceil c\alpha/p\rceil$ of the $c$ clusters survive:
+\[
+C_c(s,p)\to\Pr\bigl[\mathrm{Bin}(c,s)\ge\lceil c\alpha/p\rceil\bigr],\qquad
+\text{co-located: } s\,\mathbf 1\{p\ge\alpha\},\qquad \text{spread: } \mathbf 1\{sp\ge\alpha\}.
+\]
+So $F(r)=C_c(s,xr)^m$ is a step function with values $\pi_j^m$, where $\pi_j(s)=\Pr[\mathrm{Bin}(c,s)\ge j]$.
+
+\begin{proposition}[Tipping point]\label{prop:limit}
+The limit network keeps $r^*>0$ iff $g_c(s):=\max_{1\le j\le c}(j/c)\,\pi_j(s)^m\ge\alpha/x$.
+\end{proposition}
+\noindent\emph{Proof.} ($\Leftarrow$) Take $r_0=\pi_j^m$ with $(j/c)\pi_j^m\ge\alpha/x$. Then $\lceil c\alpha/(xr_0)\rceil\le j$, so $F(r_0)\ge r_0$; the iterates are non-decreasing with finitely many values, so they settle at a fixed point $\ge r_0>0$. ($\Rightarrow$) A positive fixed point is some $\pi_J^m$ with $J=\lceil c\alpha/(xr^*)\rceil\le c$, and $J\ge c\alpha/(xr^*)$ is the condition for $j=J$. $\square$
+
+Since $g_c$ increases in $s$, $\phi^*_c=1-\min\{s:g_c(s)\ge\alpha/x\}$. Spread gives $1-\alpha/x$ and co-location $1-(\alpha/x)^{1/m}$, the forms of Claim~\ref{thm:closed} with $\alpha$ in place of the finite-$n$ threshold.
+
+\begin{proposition}\label{prop:markov}
+For every $c\ge2$ and every $m$, $\phi^*_c<\phi^*_{\mathrm{spread}}$; for $m=1$, also $\phi^*_c<\phi^*_{\mathrm{co\text{-}located}}$.
+\end{proposition}
+\noindent\emph{Proof.} For $X\sim\mathrm{Bin}(c,s)$, Markov's inequality gives $j\Pr[X\ge j]\le E[X]=cs$, with equality only if $X\in\{0,j\}$, impossible for $c\ge2$, $0<s<1$. So $(j/c)\pi_j^m<s$ for every $j$ and $g_c(s)<s$. For $m=1$ the two extremes coincide. $\square$
+
+A spread firm gets the average share $s$ of its suppliers almost surely; an intermediate firm gets a lumpy share $j/c$, and Markov's inequality says the lumpiness costs. For $c=2$, $m=1$: $g_2(s)=\max(s-s^2/2,\,s^2)$, so $\phi^*_2=1-\min\bigl(\sqrt{\alpha/x},\,1-\sqrt{1-2\alpha/x}\bigr)$, the second term applying when $2\alpha/x\le1$.
+
+\begin{table}[H]\centering\small
+\begin{tabular}{cc|ccccccc|c}\toprule
+$\alpha$ & $m$ & $c=1$ & 2 & 3 & 4 & 5 & 10 & 20 & spread\\\midrule
+0.2 & 1 & 0.778 & 0.745 & 0.693 & 0.646 & 0.658 & 0.649 & 0.655 & 0.778\\
+0.4 & 1 & 0.556 & 0.333 & 0.387 & 0.333 & 0.365 & 0.363 & 0.391 & 0.556\\
+0.6 & 1 & 0.333 & 0.184 & 0.126 & 0.151 & 0.151 & 0.148 & 0.175 & 0.333\\
+0.2 & 2 & 0.529 & 0.577 & 0.568 & 0.514 & 0.549 & 0.582 & 0.607 & 0.778\\
+0.4 & 2 & 0.333 & 0.239 & 0.274 & 0.261 & 0.281 & 0.313 & 0.354 & 0.556\\\bottomrule
+\end{tabular}
+\caption{Limit tipping points $\phi^*_c$, $x=0.9$ (Track A \texttt{results/large\_n.json}).}\label{tab:limit}
+\end{table}
+
+Table~\ref{tab:limit} shows three features. $\phi^*_c$ is not monotone in $c$: it jumps with the ceiling (at $\alpha=0.4$, $c=2$ and $c=4$ tie at $0.333$ while $c=3$ gives $0.387$). It recovers only slowly, reaching $0.391$ at $c=20$ against $0.556$ for the extremes. And with $m=2$ spread is still best, but an intermediate $c$ can beat co-location ($0.577$ against $0.529$ at $\alpha=0.2$, $c=2$), since with $m\ge2$ co-location already tolerates less than spreading (Claim~\ref{thm:closed}).
+
+\begin{table}[H]\centering\small
+\begin{tabular}{cc|ccc}\toprule
+$n$ & $k$ & $c=1$ ($=$ spread) & $c=2$ & $c=5$\\\midrule
+10 & 4 & 0.329 & 0.242 & 0.292\\
+40 & 16 & 0.398 & 0.226 & 0.282\\
+160 & 64 & 0.461 & 0.266 & 0.304\\\midrule
+limit & & 0.556 & 0.333 & 0.365\\\bottomrule
+\end{tabular}
+\caption{Finite-$n$ tipping points, $\alpha=0.4$, $m=1$, $x=0.9$.}\label{tab:finiten}
+\end{table}
+
+At every finite $n$ computed ($n=10,20,40,80,160$) the ordering is the one the limit predicts, and the gap between the extremes and pairs widens, from $0.087$ at $n=10$ to $0.195$ at $n=160$. Convergence is slow, plausibly because of order-$\sqrt n$ fluctuations around $bp$. \textbf{We do not prove} that the limit can be taken inside the fixed-point problem; our claim is the formal limit, together with finite-$n$ values whose ordering agrees with it.

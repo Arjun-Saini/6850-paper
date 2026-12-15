@@ -18,10 +18,16 @@ def check(x, m, n=4, k=2):
 
 
 def test_base_case():
-    phi_p, out = check(0.9, 1)
-    assert abs(phi_p - 0.1705) < 1e-4
-    assert abs(out["spread"][2] - 0.6787) < 1e-4
-    assert all(hyp and concl for hyp, concl, _ in out.values())
+    """Exact tangency (F = r, F' = 1), as in results/theorem_b_base_case.json and Track B's b2_base_case.json.
+    The bisection start alone (tol 1e-6) gives r_P = 0.6787, an artifact; see ../CHANGES.md."""
+    from theorem_b_base_case import tangency
+    phis, r_p, F_at = tangency(0.9, 1)
+    assert abs(phis["pairs"] - 0.170541) < 1e-6
+    assert abs(r_p - 0.677802) < 1e-6
+    assert abs(F_at["spread"] - 0.696428) < 1e-6
+    assert abs(F_at["co-located"] - 0.690236) < 1e-6
+    assert F_at["spread"] > r_p and F_at["co-located"] > r_p
+    assert phis["spread"] > phis["pairs"] and phis["co-located"] > phis["pairs"]
 
 
 def test_hypothesis_implies_conclusion():
