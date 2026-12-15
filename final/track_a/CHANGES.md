@@ -27,4 +27,5 @@ Track B's `results/b2_settings.json` has 110 active settings (72 reversals). Tra
 - Section 5: the median single-firm margin of the 36 unexplained pairs is −0.019 (`b2_settings.json`), not −0.017.
 
 ## Tests
-`python3 -m pytest final/track_a/tests exploratory/tests final/track_b/tests` after the merge: see the commit message for the count.
+`python3 -m pytest final/track_a/tests exploratory/tests final/track_b/tests` after the merge and these changes: 87 passed, 1 skipped (Dec 15).
+Rerunning `code/run_all.py` reproduces every committed result; `claim3_refinement.json` and `lemma_a_general.json` differ only in the last floating-point digits (at most 1e-15, from library versions), so the committed files are kept.
