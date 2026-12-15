@@ -51,3 +51,18 @@ For the authors to decide; none is changed in the text:
 - **Figure 3, R1 panel:** spread and co-location coincide, so the spread line is hidden. Both are Track B plotting code.
 - **Reference list:** [6]–[10] are uncited unless §3/§7 cite them. The list is in source order, not citation order (cosmetic).
 - **Placeholders:** the title, the running header, and the figure captions.
+
+## Backup final version (branch `aryavardhan/final-backup`, Dec 15)
+A complete paper Kris could submit if Arjun's version isn't ready. `final/paper/main.pdf` is the built PDF (10 pages, Tectonic 0.17.0).
+- **§3:** adapted from the exploratory paper's model section and generalized to c clusters; the coverage formula matches `final/track_b/code/coverage.py`.
+- **§7:** written from Track B's committed results only. Every number in §3 and §7 is checked by `check_numbers.py`.
+- **Other changes:** title set ("When Spreading Suppliers Hurts: Regional Clusters in Supply-Network Cascades"), the four uncited references removed, the AI-use note switched on, and two display fixes to Figure 3 (in `make_figures.py`; no data changes).
+
+Not confirmed, for the authors to check before submitting:
+- **AI-use note.** It names Claude Opus 5.5 in Claude Code sessions, from the commit trailers. Two things are left out:
+  - Any use of the Claude app, which the repo doesn't record.
+  - Arjun's own AI use: his Track B commits also carry a Claude co-author trailer, but the note doesn't speak for him.
+
+  Its closing sentence ("we checked the work, can present it without AI assistance") is the authors' own statement to make.
+- **Abrupt collapse.** §5 and §8 still call L > 0 a hypothesis checked numerically, although Claim 1's proof gives L ≥ 1/K > 0 for km ≥ 2. Left as is on purpose; it understates rather than overstates.
+- **Arjun's own drafts of §3 and §7,** if they exist only on his machine, are not reflected here. His last push was Dec 4.

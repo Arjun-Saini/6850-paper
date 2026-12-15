@@ -237,6 +237,13 @@ r4 = {s["m"]: s for s in tb("r4_mixed_geographies.json")["summary"]}
 check("S7 R4 worst mix m=1 all pairs, m=2 all co-located", (1.0, 1.0), (r4[1]["worst_mix"]["w2"], r4[2]["worst_mix"]["w1"]))
 check("S7 R4 mixes below both extremes / grid size", (229, 231),
       (r4[1]["mixes_below_both_extremes"], sum(x["m"] == 1 for x in tb("r4_mixed_geographies.json")["grid"])))
+r4g = [x for x in tb("r4_mixed_geographies.json")["grid"] if x["m"] == 1]
+r4base = min(r4[1]["pure"]["1"], r4[1]["pure"]["4"])
+check("S7 R4 mixes with pairs: all below both", (210, 210),
+      (sum(x["w2"] > 0 for x in r4g), sum(x["w2"] > 0 and x["phi_star"] < r4base for x in r4g)))
+check("S7 R4 mixes without pairs below both", (19, 21),
+      (sum(x["w2"] == 0 and x["phi_star"] < r4base for x in r4g), sum(x["w2"] == 0 for x in r4g)))
+check("S7 R4 lowest no-pairs mix", 0.189, min(x["phi_star"] for x in r4g if x["w2"] == 0), 3)
 r5 = tb("r5_cycles.json")
 r5m1 = [s for s in r5["summary"] if s["m"] == 1]
 check("S7 R5 networks per point", 40, r5["params"]["nets"])
