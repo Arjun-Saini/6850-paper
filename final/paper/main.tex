@@ -1,0 +1,486 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{fancyhdr}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage[expansion=false]{microtype}
+\usepackage{enumitem}
+\usepackage{placeins}
+\usepackage{titlesec}
+\titlespacing*{\section}{0pt}{7pt plus 2pt}{3pt}
+\titlespacing*{\subsection}{0pt}{5pt plus 2pt}{2pt}
+\titleformat*{\section}{\large\bfseries}
+\titleformat*{\subsection}{\normalsize\bfseries}
+\setlength{\parskip}{2pt}
+\setlength{\abovedisplayskip}{4pt}\setlength{\belowdisplayskip}{4pt}
+\setlength{\textfloatsep}{8pt plus 2pt}
+\setlength{\floatsep}{6pt}
+\setlength{\abovecaptionskip}{3pt}
+\setlist{nosep,leftmargin=1.6em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{fact}{Fact}
+\newtheorem{observation}{Observation}
+\newcommand{\phis}{\phi^*}
+\newcommand{\Cov}{C}
+\newcommand{\Bin}{\mathrm{Bin}}
+\newcommand{\pP}{p_{\mathrm P}}
+\newcommand{\rP}{r_{\mathrm P}}
+\newcommand{\sP}{s_{\mathrm P}}
+\raggedbottom
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small CS 6850 Final Project}
+\rhead{\small When Does Spreading Suppliers Backfire?}
+\cfoot{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\begin{document}
+
+\title{\vspace{-2.2em}\Large\bfseries When Does Spreading Suppliers Across Regions Backfire?\\ \large Regional Shocks and $k$-of-$n$ Sourcing in Supply Networks}
+\author{Arjun Saini, Kris Singh}
+\date{}
+\maketitle
+\thispagestyle{fancy}
+\vspace{-1.6em}
+\begin{abstract}
+Firms guard against regional disasters by buying from suppliers in several regions. Our exploratory paper found a case in which this makes a supply network \emph{more} fragile; here we ask when and why. In a layered network where a firm works only if at least $k$ of its $n$ suppliers per input are usable, and a disaster disables a whole region, splitting a firm's clusters further never hurts when $k=1$, extending an equal-split result of that paper. When $k\ge2$, a partial split can tip under a smaller shock than both keeping all suppliers in one region and spreading them fully, while with independent regions full spreading never loses to one region. Most generally, when $k\ge2$ and co-located suppliers have a positive tipping point, relocating at least one but fewer than $k$ of a firm's suppliers to other regions tips earlier than both extremes. The cause is visible in a single firm: for $n=4$, $k=2$ we find the exact reliability window in which a two-and-two split is worst, and for an even split with $2\le k\le n/2$ a shock-independent cutoff below which two regions lose to one. A comparison theorem carries such single-firm results to the network whenever they hold at the losing network's tipping point; in our base case the cascade drives reliability into the window just as the network tips. The reversal persists in a many-supplier limiting model with one input and, in the base case, with cycles, mixed geographies and capacity noise, but disappears once a hit region spares about a fifth of its suppliers, and spillovers between neighboring supplier regions can make full spreading worst.
+\end{abstract}
+
+%======================================================================
+\section{Introduction}
+Regional disasters travel through supply chains. After the 2011 earthquake in Japan, firms with suppliers in the disaster area saw sales growth about 3.8 percentage points lower than firms without such links, and the effect spread along supplier links \cite{cnst2021}. The usual remedy is geographic diversification: buy from suppliers in more than one region, as in the ``China+1'' strategy of adding a second country to a single-country supply base. Our results concern reallocating a fixed set of $n$ suppliers, not adding new ones.
+
+Splitting a firm's suppliers into finer regional clusters never hurts when any one working supplier is enough (Proposition~\ref{prop:refine}). It is less clear when a firm needs several at once, because of capacity limits, minimum order volumes, or a policy of always holding a backup. Consider a firm that needs 2 of its 4 suppliers and places two in region A and two in region B. If A is hit and B is spared, the firm is left with exactly two suppliers and needs both of them. Had all four been in A, the firm would have lost everything when A was hit, but it would have kept all four suppliers available whenever A survived, and with four suppliers it would rarely have needed every one. Which risk is worse depends on how reliable each supplier is. In a network, a supplier's reliability depends in turn on the reliability of \emph{its} suppliers.
+
+In our exploratory paper \cite{ss2026} we added two features to the supply-network model of Elliott, Golub, and Leduc \cite{egl2022}: $k$-of-$n$ sourcing, in which an input counts as covered only when $k$ or more of its suppliers can deliver, and regional shocks, which disable every supplier in a hit region at once. We found a numerical example of a \emph{reversal}, in which a coarser geography (all four suppliers in one region) has a larger tipping point than a finer one (pairs), and sketched the trade-off above. This paper asks \emph{when} reversals happen and \emph{why}. The model, the base case and the 288-setting grid are from \cite{ss2026}; other reused results are marked where they appear. Our contributions:
+\begin{itemize}
+\item \textbf{When a split hurts one firm} (Section~\ref{sec:firm}). Holding supplier reliability $p$ fixed, moving at least one but fewer than $k$ suppliers out of the main region strictly lowers a firm's coverage, for every $2\le k\le n$, $0<p<1$ and $0<\phi<1$. We find in closed form when pairs are the worst of three geographies ($n=4$, $k=2$). For any even $n$ and $2\le k\le n/2$ we prove that a unique cutoff $\hat p(n,k)$, independent of the shock, decides when two equal regions lose to one, and we tabulate it. When $k=1$, by contrast, refining a firm's regions never hurts, extending \cite[Claim 3]{ss2026} to unequal splits.
+\item \textbf{From firm to network} (Section~\ref{sec:network}). Comparing two networks' tipping points reduces to a single shock, the tipping point of one of them, and gives a sufficient one-point test: if geography $B$ gives a firm more coverage than $A$ at $A$'s tipping point, $B$ tips later. Hence, when $k\ge2$ and co-located suppliers have a positive tipping point, moving at least one but fewer than $k$ of them out of their region tips earlier than both extremes. We also show that spread suppliers keep strictly more firms working than co-located ones at every shock $0<\phi<\phis_{\mathrm{spread}}$, strengthening a tipping-point comparison of \cite{ss2026}. On the exploratory grid, the one-point test certifies a reversal in 59 of the 72 settings that have one.
+\item \textbf{Many suppliers} (Section~\ref{sec:largen}). In a limiting model of many suppliers in which a fixed share $k/n<x$ is needed, every split into $2\le c<\infty$ equal clusters has a strictly smaller tipping point than full spreading, and with one input also than co-location. With one input, in this model and in one finite family with $k=0.4n$ up to $n=160$, adding suppliers does not remove the reversal; with $m\ge2$ we show only that intermediate splits lose to full spreading.
+\item \textbf{Experiments} (Section~\ref{sec:experiments}). We measure how partial splits trade protection against moderate shocks for an earlier collapse, and test the reversal against six relaxations of the model.
+\end{itemize}
+Sections~\ref{sec:firm}--\ref{sec:largen} contain proofs; those of Section~\ref{sec:largen} hold in a limiting model whose link to finite $n$ we do not prove. The base case, the tables, the grid check and the Observation are numerical, and Section~\ref{sec:experiments} is computational.
+
+%======================================================================
+\section{Related Work}
+\label{sec:related}
+Our exploratory paper \cite{ss2026} compared our model with the works below; the comparisons here extend that discussion.
+
+\paragraph{Supply-network cascades.} Elliott, Golub, and Leduc \cite{egl2022} model supply networks as deep random trees whose output collapses abruptly as relationships weaken, and show that firms' investment can leave the network near this precipice. Carvalho et al.\ \cite{cnst2021} measure how a regional shock propagated on Japanese firm data. In the model of Elliott et al., a firm needs one working supplier per input and there is no geography; in that of Carvalho et al., output responds smoothly to lost inputs, with no threshold failure. We add $k$-of-$n$ sourcing and correlated regional shocks to the cascade of Elliott et al. Papachristou, Rahimian, and Azadegan \cite{pra2026} measure supply-chain resilience with percolation tools and favor geographic diversification. Their firms need only one surviving supplier, the case $k=1$, where our Proposition~\ref{prop:refine} agrees with them; our $k\ge2$ results show that, in our model, that advice can fail. Ang, Iancu, and Swinney \cite{ais2017} find that when a buyer's tier-1 suppliers rely on a common tier-2 supplier, their disruptions are correlated even though they look independent to the buyer. In our model the correlation comes from geography rather than shared suppliers, and it compounds through a full cascade rather than a few tiers.
+
+\paragraph{Diversification under an S-shape.} The closest mechanism is that of Bimpikis, Fearing, and Tahbaz-Salehi \cite{bft2018}. They study a three-tier chain in which output is an S-shaped function of input and show that upstream multisourcing can lower the manufacturer's profit. There the S-shape comes from production and firms choose their sourcing. Here, as observed in \cite{ss2026}, the S-shape comes from the $k$-of-$n$ rule alone: coverage as a function of the number of surviving suppliers is zero below $k$ and steep just above it. Geography is fixed, and the effect is amplified by a full cascade rather than a fixed number of tiers.
+
+\paragraph{Threshold cascades.} Our failure rule is an adoption threshold applied to working status \cite{granovetter1978}, \cite[Ch.~19]{ek2010}: a firm keeps working only while at least $k$ suppliers of every input do. With $k=1$ the rule is like a simple contagion (one working supplier suffices) and a finer split never hurts (Proposition~\ref{prop:refine}); with $k\ge2$ it is like a complex contagion \cite{centola2007}, in which the arrangement of redundancy matters. In social contagion, clustering helps by supplying several reinforcing contacts together; here, clustering suppliers correlates their failures and makes it harder to keep $k$ of them. Kleinberg \cite{kleinberg2007} surveys threshold and cascade models of diffusion in networks. The closest network-science relative is the $k$-core analysis of Dorogovtsev, Goltsev, and Mendes \cite{dgm2006}: a vertex stays in the core only if enough neighbors do, and the core vanishes abruptly. Both analyses rest on a branching-process approximation \cite[Ch.~21]{ek2010}, which also underlies our recursion. In the $k$-core, damage is random and independent across vertices; ours is correlated by region, and we ask which arrangement of a fixed set of suppliers is most robust, which is not the question studied there.
+
+%======================================================================
+\section{Model}
+\label{sec:model}
+\paragraph{Network.} We use the model of our exploratory paper \cite{ss2026}, which adds regions to the layered network of \cite{egl2022}. Every firm requires $m$ distinct inputs, and for each input it can buy from $n$ candidate suppliers in the layer below; each supplier is itself a firm of the same kind. Every supplier link functions, independently of the others, with probability $x$, the \emph{relationship strength}. There are many regions, and each firm lies in one. Each region is hit independently with probability $\phi$, and a hit region produces nothing. We write $s=1-\phi$.
+
+\paragraph{Geography.} For each input, a firm's $n$ suppliers are grouped into clusters of sizes $(b_1,\dots,b_c)$, $\sum_i b_i=n$. A cluster lies in one region. Every cluster in the network, across inputs and firms, lies in its own region, distinct from its buyer's region. Hence all shocks in a firm's supply tree are independent. With equal clusters of size $b=n/c$ we index a geography by $c$: $c=1$ is \emph{co-located}, $c=n$ is \emph{spread}, and for $n=4$, $c=2$ is \emph{pairs}.
+
+\paragraph{Single-firm coverage.} A supplier is \emph{usable} if its region is spared, the supplier is working, and the link to it works. Let $p$ be the chance that a supplier in a spared region is usable, the same for all suppliers. The input is \emph{covered} if at least $k$ suppliers are usable. With $S_k(N,p)=\Pr[\Bin(N,p)\ge k]$, the probability of coverage under $c$ equal clusters is
+\begin{equation}
+\Cov_c(s,p)=\sum_{j=0}^{c}\binom{c}{j}s^j(1-s)^{c-j}\,S_k(jb,p),
+\label{eq:cov}
+\end{equation}
+because $j$ of the $c$ regions are spared with binomial probability, leaving $jb$ suppliers that are each usable with probability $p$. For a general geography $A$ the sum runs over the subsets of spared clusters, and we write $\Cov_A(s,p)$. This is a property of one firm; no network is involved.
+
+\paragraph{Network reliability and tipping point.} Write $r$ for the chance that a firm is working, conditional on its own region being spared. Since a supplier is a firm one layer down, a supplier in a spared region is usable with probability $p=xr$. In a deep network the probability must be the same in every layer, so
+\begin{equation}
+r=F_A(r;\phi):=\Cov_A(1-\phi,\;xr)^m .
+\label{eq:fp}
+\end{equation}
+Equation~\eqref{eq:fp} always has the solution $r=0$. Because $F_A$ is non-decreasing in $r$ (coverage rises with $p$), starting from a bottom layer of working firms ($r=1$) and iterating $F_A$ converges to the largest fixed point, so, as in \cite{egl2022}, we take the network's reliability $r^*_A(\phi)$ to be the largest solution of \eqref{eq:fp}. A fraction $s\,r^*_A$ of all firms are working. The \emph{tipping point} $\phis_A=\sup\{\phi\in[0,1]: r^*_A(\phi)>0\}$ (with $\sup\emptyset:=0$) is the largest regional shock the network survives.
+
+\paragraph{Comparing geographies.} Geography $B$ \emph{refines} $A$ (and $A$ is \emph{coarser}) if every cluster of $B$ lies inside a cluster of $A$. Geography $B$ is \emph{better} than $A$ if $\phis_B>\phis_A$, and a \emph{reversal} is a coarser geography beating a finer one.
+
+\paragraph{Results we build on.} We use three results from \cite{ss2026} (Claims 1 and 2 and Example 1 there).
+\begin{fact}\label{fact:abrupt}
+If $km\ge2$, then for every geography $F_A(r)\le K r^{2}$ with $K=\binom nk^m$. So every positive fixed point is at least $1/K$, and $r^*$ drops from at least $1/K$ to 0 at the tipping point.
+\end{fact}
+\noindent The bound holds for every geography: coverage needs some set of $k$ suppliers to be all usable, and each of the $\binom nk$ sets is all usable with probability at most $p^k\le r^k$, since $x\le1$.
+\begin{fact}\label{fact:extremes}
+For spread suppliers, a regional shock of size $\phi$ is equivalent to weakening every link from $x$ to $(1-\phi)x$. With one input, co-located and spread suppliers have the same tipping point. With $m\ge2$ inputs, co-location has a strictly smaller one whenever spread suppliers have a positive tipping point.
+\end{fact}
+\begin{fact}\label{fact:base}
+For $n=4$, $k=2$, $m=1$, $x=0.9$: $\phis=0.1946$ for co-located and spread suppliers and $0.1705$ for pairs.
+\end{fact}
+
+\noindent One elementary lemma does most of the work in comparing networks.
+\begin{lemma}\label{lem:ivt}
+Let $G$ be continuous on $[0,1]$ with $G\le1$. If $G(a)\ge a$ for some $a\in[0,1]$, then $G$ has a fixed point in $[a,1]$.
+\end{lemma}
+\begin{proof}
+$G(r)-r$ is continuous, at least 0 at $a$ and at most 0 at $1$; apply the intermediate value theorem.
+\end{proof}
+\begin{corollary}[Monotone comparison]\label{cor:mono}
+If $F_B(\cdot;\phi)\ge F_A(\cdot;\phi)$ pointwise, then $r^*_B(\phi)\ge r^*_A(\phi)$.
+\end{corollary}
+\begin{proof}
+Apply Lemma~\ref{lem:ivt} to $G=F_B$ at $a=r^*_A(\phi)$; the fixed point it gives is at most the largest one, $r^*_B(\phi)$.
+\end{proof}
+
+%======================================================================
+\section{The Single-Firm Window}
+\label{sec:firm}
+We now fix $p$ and compare geographies for a single firm, which means comparing polynomials in $(s,p)$.
+
+\subsection{Baseline: one supplier suffices}
+The exploratory paper \cite[Claim 3]{ss2026} showed that with $k=1$, splitting equal clusters into equal smaller ones never hurts. The result extends to any way of splitting clusters.
+\begin{proposition}\label{prop:refine}
+Let $k=1$, and let geography $B$ be obtained from $A$ by splitting clusters into smaller ones of any sizes. Then $\Cov_B\ge\Cov_A$ at every $(s,p)$. Hence $r^*_B(\phi)\ge r^*_A(\phi)$ for every $\phi$, and $\phis_B\ge\phis_A$.
+\end{proposition}
+\begin{proof}
+Let $q=1-p$. With $k=1$ the input is lost only if every cluster comes up empty, and a cluster of size $b$ comes up empty with probability $\phi+sq^{b}$. Clusters are independent, so $\Cov_A=1-\prod_i(\phi+sq^{b_i})$. Replace a cluster of size $b_1+b_2$ by clusters of sizes $b_1$ and $b_2$, and write $u=q^{b_1}$, $v=q^{b_2}$. Because $\phi+s=1$,
+\[(\phi+s\,uv)-(\phi+s u)(\phi+s v)=\phi s(1-u)(1-v)\ge0.\]
+So the split lowers the product and raises coverage. Any refinement is a sequence of such splits. Then $F_B\ge F_A$ pointwise, and Corollary~\ref{cor:mono} gives the network statements.
+\end{proof}
+\noindent The hypothesis that $B$ \emph{refines} $A$ matters. For example, clusters $(5,1,1)$ cover up to $0.0083$ less often than $(4,3)$ on a $50\times99$ grid of $(s,p)\in[0.01,0.99]^2$, and among the 43 unordered pairs of partitions of the same $n\le8$ into different numbers of clusters, neither refining the other, the partition with more clusters has lower $k=1$ coverage somewhere on the same grid in 21. Even with $k=1$, more regions do not automatically give more coverage; a finer split of the same regions does.
+
+\subsection{Four suppliers, two needed}
+For $n=4$, $k=2$, we have $S_2(4,p)=6p^2-8p^3+3p^4$ and $S_2(2,p)=p^2$, so by \eqref{eq:cov}
+\[\Cov_1=s\,S_2(4,p),\quad \Cov_2=s^2S_2(4,p)+2s(1-s)p^2,\quad \Cov_4=S_2(4,sp).\]
+
+\begin{proposition}[The $n=4$, $k=2$ window]\label{prop:n4k2}
+Let $0<s<1$ and $0<p<1$. Pairs give strictly less coverage than both co-located and spread suppliers if and only if $s>3/5$ (so that $D$ below has two distinct roots) and
+\[p_-(s)<p<\tfrac23,\qquad p_-(s)=\frac{2}{4s+\sqrt{2s(5s-3)}} .\]
+This set of $p$ is nonempty if and only if $s>s_0=(3-\sqrt3)/2\approx0.634$, and it tends to $(1/3,2/3)$ as $s\to1$.
+\end{proposition}
+\begin{proof}
+\emph{Pairs versus co-located.} The first identity below is from \cite[Example 1]{ss2026}: $\Cov_2-\Cov_1=s(1-s)\bigl[2p^2-S_2(4,p)\bigr]=s(1-s)\,p^2(2-p)(3p-2)$, which is negative exactly when $p<2/3$, whatever $s$ is.
+
+\emph{Pairs versus spread.} Expanding $S_2(4,sp)=6s^2p^2-8s^3p^3+3s^4p^4$ and collecting powers of $p$,
+\[\Cov_2-\Cov_4=2s(1-s)p^2-8s^2(1-s)p^3+3s^2(1-s^2)p^4=s(1-s)p^2D(s,p),\]
+with $D(s,p)=3s(1+s)p^2-8sp+2$. The discriminant of $D$ in $p$ is $8s(5s-3)$. For $s\le3/5$, $D\ge0$ and pairs never lose to spread. For $s>3/5$, $D<0$ exactly between its roots $p_-(s)<p_+(s)$. The larger root exceeds the vertex, $p_+(s)>4/(3(1+s))>2/3$, so on $p<2/3$ the condition is $p>p_-(s)$. Finally, $p_-(s)<2/3$ iff $D(s,2/3)=\tfrac23(2s^2-6s+3)<0$, that is, iff $s>s_0$.
+\end{proof}
+
+\paragraph{Why pairs lose.} The next two paragraphs restate the explanation in \cite[Example 1]{ss2026} and extend it to spread suppliers. Co-location is covered with all four suppliers whenever its one region is spared, probability $s$; pairs have all four only with probability $s^2$. The lost probability $s(1-s)$ reappears, doubled, as the event that exactly one pair is spared, in which pairs are covered only if both remaining suppliers are usable. So pairs exchange $s(1-s)$ of probability on ``four suppliers, need two'' for $2s(1-s)$ on ``two suppliers, need both'', which pays off only if $2p^2>S_2(4,p)$, that is, if $p>2/3$.
+
+For middling $p$, the state with exactly $k$ suppliers left is too fragile: a firm in it fails if it loses any one supplier, like a vertex in the corona of a $k$-core, which has exactly $k$ neighbors in the core and these corona vertices drive the core's abrupt collapse \cite{dgm2006}. Spread suppliers rarely lose two at once, so for $s>3/5$ they beat pairs whenever $p_-(s)<p<p_+(s)$, which for $s$ near 1 is most $p$. On a $50\times99$ grid of $(s,p)\in[0.5,0.99]\times[0.01,0.99]$, pairs give strictly less coverage than both extremes on 15.2\% of the points. This window is shaded in Figure~\ref{fig:window}.
+
+
+\subsection{Two regions, any \texorpdfstring{$n$ and $k$}{n and k}}
+For general $n$ and $k$, comparing two equal regions with one rests on a monotone ratio.
+
+\begin{lemma}\label{lem:ratio}
+For $k\le M<N$, the ratio $R(p)=S_k(N,p)/S_k(M,p)$ is strictly decreasing on $(0,1]$, from $\binom Nk/\binom Mk$ as $p\to0$ to $1$ at $p=1$.
+\end{lemma}
+\begin{proof}
+$S_k(N,p)$ is the chance that the $k$-th smallest of $N$ independent uniforms is at most $p$, so $S_k(N,p)=\int_0^p f_N$, where $f_N(t)=N\binom{N-1}{k-1}t^{k-1}(1-t)^{N-k}$. Then
+\[R'=\frac{f_N\,S_k(M,\cdot)-S_k(N,\cdot)\,f_M}{S_k(M,\cdot)^2},\]
+so $R'(p)<0$ iff $S_k(N,p)>\frac{f_N(p)}{f_M(p)}S_k(M,p)$. This holds because $f_N/f_M\propto(1-t)^{N-M}$ is strictly decreasing, so
+\[S_k(N,p)=\int_0^p \frac{f_N}{f_M}f_M>\frac{f_N(p)}{f_M(p)}\int_0^pf_M.\] As $p\to0$, each tail is dominated by its leading term $\binom{\cdot}{k}p^k$.
+\end{proof}
+
+\begin{theorem}[Two regions versus one]\label{thm:c2}
+Let $n$ be even, $b=n/2$, $1\le k\le n$ and $0<s<1$. Then $\Cov_2-\Cov_1=s(1-s)\,[2S_k(b,p)-S_k(n,p)]$, and:
+\begin{enumerate}
+\item if $k=1$, two regions are better for every $p\in(0,1)$;
+\item if $2\le k\le b$, there is a unique $\hat p(n,k)\in(0,1)$, independent of $s$, such that two regions are worse exactly when $p<\hat p(n,k)$;
+\item if $k>b$, two regions are worse for every $p\in(0,1)$ (we set $\hat p(n,k):=1$).
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Both regions are spared with probability $s^2$, and one of the two with probability $2s(1-s)$, while $\Cov_1=sS_k(n,p)$; subtracting gives the identity. Two regions lose iff $R(p)=S_k(n,p)/S_k(b,p)>2$. For $k=1$, $R$ starts at $\binom{2b}{1}/\binom b1=2$ and decreases (Lemma~\ref{lem:ratio}), so $R<2$ on $(0,1)$. For $2\le k\le b$, the terms $i=0,1,k$ of Vandermonde's identity $\binom{2b}{k}=\sum_i\binom bi\binom b{k-i}$ give $\binom{2b}{k}\ge2\binom bk+b\binom b{k-1}>2\binom bk$, so $R$ falls strictly from above 2 to 1 and crosses 2 exactly once. For $k>b$, $S_k(b,p)=0$, since one region alone can never cover the input.
+\end{proof}
+
+
+Table~\ref{tab:phat} lists $\hat p$. In the table it falls as $n$ grows with $k$ fixed, plausibly because a lone spared region with more suppliers is more useful, and rises with $k$. Once $k>n/2$, one region alone can never cover the input and two regions always lose to one.
+
+\begin{table}[!htb]
+\centering
+\caption{Cutoff $\hat p(n,k)$ of Theorem~\ref{thm:c2}: two equal regions give less coverage than one region exactly when $p<\hat p(n,k)$, for every $s$. A dash means two regions are always worse ($k>n/2$).}
+\label{tab:phat}
+\small
+\begin{tabular}{lcccccc}
+\toprule
+$n\backslash k$ & 2 & 3 & 4 & 5 & 6 & 7\\
+\midrule
+4 & 0.667 & -- & -- & & & \\
+6 & 0.442 & 0.788 & -- & -- & -- & \\
+8 & 0.328 & 0.600 & 0.840 & -- & -- & -- \\
+10 & 0.261 & 0.482 & 0.683 & 0.870 & -- & -- \\
+12 & 0.216 & 0.402 & 0.573 & 0.735 & 0.891 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+
+\paragraph{More than two clusters.} With $c>2$ clusters, several partial states mix and the sign of $\Cov_c-\Cov_1$ depends on $s$. Two limits are explicit. As $s\to0$, at most one cluster is spared, and $(\Cov_c-\Cov_1)/s\to c\,S_k(b,p)-S_k(n,p)$. As $s\to1$, at most one cluster is lost, and $(\Cov_c-\Cov_1)/(1-s)\to c\,S_k(n-b,p)-(c-1)S_k(n,p)$. By Lemma~\ref{lem:ratio}, each limit changes sign at most once in $p$. Between the limits we have only numerical evidence:
+\begin{observation}
+We checked even $n\le12$, every divisor $2<c<n$, every $k\le n-b$, and $s\in\{0.6,0.8,0.9,0.95\}$. In every case, $\Cov_c-\Cov_1$ changes sign at most once in $p$; where it does, the crossing lies at or above the root in $p$ of the $s\to1$ limit, below the root of the $s\to0$ limit when that root exists, and does not increase with $s$.
+\end{observation}
+On the $50\times99$ grid of $(s,p)\in[0.5,0.99]\times[0.01,0.99]$, across all even $n\le12$ and every divisor $2\le c<n$, the largest share of points where $c$ clusters lose to both extremes is 25.5\%, for $n=12$, $c=2$, $k=7$. Since $k>n/2$ there, two regions always lose to one, so this is the share of the grid where they also lose to spread.
+
+\subsection{A second region that is too small}
+Part 3 of Theorem~\ref{thm:c2} has a sharper form that needs no equal clusters.
+\begin{proposition}[Small second regions]\label{prop:small}
+Let $2\le k\le n$. Suppose a firm keeps $b_1$ suppliers in a main region and places the other $n-b_1$ elsewhere, with $1\le n-b_1<k$. Then for $0<s<1$ and $0<p<1$, its coverage is strictly less than with all $n$ suppliers co-located.
+\end{proposition}
+\begin{proof}
+If the main region is hit, fewer than $k$ suppliers remain, so the input can be covered only if the main region is spared. Given that, the firm has $b_1+J$ suppliers, where $J\le n-b_1$ counts the other suppliers in spared regions, and its coverage is $s\,\mathbb E[S_k(b_1+J,p)]$. Now $S_k(N+1,p)-S_k(N,p)=p\Pr[\Bin(N,p)=k-1]$, which is positive for $N\ge k-1$, so $S_k(N,p)<S_k(n,p)$ for every $N<n$ (the last step, from $n-1\ge k-1$ to $n$, is strict). Since $J<n-b_1$ with positive probability, the coverage is strictly less than $s\,S_k(n,p)=\Cov_1$.
+\end{proof}
+\noindent Moving even one supplier, $(n-1,1)$, lowers coverage whenever $k\ge2$; in the network this becomes a reversal below both extremes whenever the co-located network has a positive tipping point (Corollary~\ref{cor:small}). A second region helps only if it can keep the firm running on its own; otherwise it adds a way to lose suppliers without adding a way to survive.
+
+%======================================================================
+\section{From One Firm to the Network}
+\label{sec:network}
+In the network, $p=xr^*$ is not fixed: the cascade determines it. We show that the comparison of tipping points is decided at a single shock, the tipping point of one network, and, in 59 of 72 reversing grid settings, by a single-firm comparison at one point $(s,p)$.
+
+\begin{lemma}[The tipping point is attained]\label{lem:attained}
+Let $km\ge2$ and $\phis_A>0$. Then $r^*_A(\phi)$ is non-increasing in $\phi$, $r^*_A(\phis_A)\ge1/K>0$, and $\phis_A<1$.
+\end{lemma}
+\begin{proof}
+Coverage is non-decreasing in $s$: couple the shocks so that a region spared by a larger shock is also spared by a smaller one. So $F_A(\cdot;\phi_1)\ge F_A(\cdot;\phi_2)$ for $\phi_1<\phi_2$, and Corollary~\ref{cor:mono} gives $r^*_A(\phi_1)\ge r^*_A(\phi_2)$. For $\phi<\phis_A$, Fact~\ref{fact:abrupt} gives $r^*_A(\phi)\ge1/K$, so $L=\lim_{\phi\uparrow\phis_A}r^*_A(\phi)\ge1/K$ exists. Since $F_A$ is a polynomial in $(r,\phi)$, letting $\phi\uparrow\phis_A$ in $F_A(r^*_A(\phi);\phi)=r^*_A(\phi)$ shows that $L$ is a fixed point at $\phis_A$. Hence $r^*_A(\phis_A)\ge L\ge1/K$. Finally, $\phis_A<1$: at $\phi=1$ every coverage is 0, so the only fixed point is 0, contradicting $r^*_A(\phis_A)\ge1/K$ if $\phis_A=1$.
+\end{proof}
+
+\begin{theorem}[Comparison at the tipping point]\label{thm:B}
+Let $km\ge2$, and let $A$, $B$ be geographies with $\phis_A>0$. Let $s_A=1-\phis_A$ and $r_A=r^*_A(\phis_A)$, the reliability of network $A$ at its own tipping point.
+\begin{enumerate}
+\item $\phis_B>\phis_A$ if and only if $F_B(r;\phis_A)>r$ for some $r\in(0,1]$.
+\item In particular, if $\Cov_B(s_A,\,xr_A)>\Cov_A(s_A,\,xr_A)$, then $\phis_B>\phis_A$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(1) If $F_B(r;\phis_A)>r$, then by continuity in $\phi$ there is $\varepsilon>0$ with $F_B(r;\phi)>r$ for all $\phi\in[\phis_A,\phis_A+\varepsilon]$. Lemma~\ref{lem:ivt} then gives $r^*_B(\phi)\ge r>0$ on that interval, so $\phis_B\ge\phis_A+\varepsilon$. Conversely, if $\phis_B>\phis_A$, pick $\phi\in(\phis_A,\phis_B)$ with $r=r^*_B(\phi)>0$. For $p>0$, coverage is strictly increasing in $s$: with the coupling in the proof of Lemma~\ref{lem:attained}, a smaller shock spares strictly more clusters with positive probability, and with positive probability this turns an uncovered input into a covered one (the event that the smaller shock spares all of $B$'s clusters and the larger spares none has positive probability; on it the usable count is $\Bin(n,p)$ versus 0, and $\Pr[\Bin(n,p)\ge k]>0$ since $k\le n$ and $p>0$). So $F_B(r;\phis_A)>F_B(r;\phi)=r$.
+
+(2) By Lemma~\ref{lem:attained}, $r_A>0$, and $r_A$ is a fixed point of $F_A(\cdot;\phis_A)$. Since $y\mapsto y^m$ is increasing, $F_B(r_A;\phis_A)>F_A(r_A;\phis_A)=r_A$; apply part 1.
+\end{proof}
+
+\noindent Part 1 is exact but requires solving $B$'s recursion at $\phis_A$. Part 2 needs only one polynomial evaluation once $A$'s tipping point is known; it is sufficient but not necessary, and it is how the single-firm results of Section~\ref{sec:firm} become network results. Part 1 also justifies how we locate tipping points: with $B=A$ it shows $F_A(\cdot;\phis_A)\le r$, with equality at $r_A$, so the curve is tangent to the diagonal there. With Theorem~\ref{thm:c2} and Propositions~\ref{prop:n4k2} and~\ref{prop:small}, it gives three corollaries.
+
+\begin{corollary}\label{cor:c2net}
+Let $n$ be even, $2\le k\le n$ and $km\ge2$, and suppose the two-region network has $\phis_2>0$ and tips at supplier reliability $p_2=x\,r^*_2(\phis_2)$. If $p_2<\hat p(n,k)$, co-location tips strictly later.
+\end{corollary}
+\begin{proof}
+By Lemma~\ref{lem:attained}, $0<\phis_2<1$ and $p_2>0$; Theorem~\ref{thm:c2} gives $\Cov_1>\Cov_2$ at $(1-\phis_2,p_2)$. Apply Theorem~\ref{thm:B} with $A$ the two-region network.
+\end{proof}
+
+\begin{corollary}\label{cor:n4k2}
+Let $n=4$, $k=2$, any $m$, and $\phis_{\mathrm{pairs}}>0$. Let $\sP=1-\phis_{\mathrm{pairs}}$ and $\pP=x\,r^*_{\mathrm{pairs}}(\phis_{\mathrm{pairs}})$. If $\sP>3/5$ and $p_-(\sP)<\pP<2/3$, then pairs have a strictly smaller tipping point than both co-located and spread suppliers.
+\end{corollary}
+\begin{proof}
+By Lemma~\ref{lem:attained}, $\pP>0$ and $0<\sP<1$. Proposition~\ref{prop:n4k2} gives $\Cov_1>\Cov_2$ and $\Cov_4>\Cov_2$ at $(\sP,\pP)$. Apply Theorem~\ref{thm:B} with $A$ = pairs and $B$ = each extreme in turn.
+\end{proof}
+
+\begin{corollary}\label{cor:small}
+Let $2\le k\le n$, and suppose $1\le n-b_1<k$ suppliers lie outside the main region. If the co-located network has a positive tipping point, the split network's tipping point is strictly smaller, and so (Proposition~\ref{prop:spreadco} below) it is below both extremes.
+\end{corollary}
+\begin{proof}
+If the split network has $\phis=0$, we are done. Otherwise, in the notation of Theorem~\ref{thm:B}, let $A$ be the split and $B$ co-location. The split's coverage is at most $s_A$, so $r_A\le s_A<1$ and $0<xr_A<1$. Proposition~\ref{prop:small} holds at $(s_A,xr_A)$; apply Theorem~\ref{thm:B}.
+\end{proof}
+\noindent Moreover the split network has $r^*$ no larger than the co-located one at every shock: Proposition~\ref{prop:small} (strict for $0<s,p<1$, and extended to the boundary by continuity) makes $F_{\mathrm{split}}\le F_{\mathrm{co}}$ pointwise, and Corollary~\ref{cor:mono} applies. If $0<\phi<1$ and $r^*_{\mathrm{co}}(\phi)>0$, the inequality is strict: either $r^*_{\mathrm{split}}(\phi)=0$, or $a=r^*_{\mathrm{split}}(\phi)$ satisfies $0<xa\le s<1$ (the split's coverage is at most $s$), so Proposition~\ref{prop:small} gives $F_{\mathrm{co}}(a)>F_{\mathrm{split}}(a)=a$ and Lemma~\ref{lem:ivt} gives a fixed point of $F_{\mathrm{co}}$ above $a$. So such a split keeps strictly fewer firms working at every shock the co-located network survives.
+
+The opposite extreme never loses to co-location. The tipping-point statement is part of Fact~\ref{fact:extremes}; the bound on $r^*$ at every shock is new. So a reversal always involves an intermediate geography.
+\begin{proposition}[Spreading beats co-location]\label{prop:spreadco}
+For every $n$, $k$, $m$, $x$ and $\phi$, $r^*_{\mathrm{co}}(\phi)\le s^m r^*_{\mathrm{spread}}(\phi)$. Hence spread suppliers keep at least as many firms working as co-located ones at every shock, and strictly more for $0<\phi<\phis_{\mathrm{spread}}$; and $\phis_{\mathrm{spread}}\ge\phis_{\mathrm{co}}$.
+\end{proposition}
+\begin{proof}
+For $\phi=1$ both sides are 0. For $\phi<1$: by \eqref{eq:cov} and Fact~\ref{fact:extremes}, $F_{\mathrm{co}}(r)=\bigl(sS_k(n,xr)\bigr)^m$ and $F_{\mathrm{spread}}(r)=S_k(n,sxr)^m$. Substituting $r=s^mu$, as in the proof of \cite[Claim 2]{ss2026}, a fixed point of $F_{\mathrm{co}}$ solves $u=G(u):=S_k(n,xs^mu)^m$. Since $s^m\le s$ and $S_k$ is increasing in $p$, $G\le F_{\mathrm{spread}}$ pointwise, so by Corollary~\ref{cor:mono} the largest fixed point of $G$, which is $r^*_{\mathrm{co}}/s^m$, is at most $r^*_{\mathrm{spread}}$. If $0<\phi<\phis_{\mathrm{spread}}$ then $r^*_{\mathrm{spread}}>0$ and $s^m<1$, so the inequality for working shares is strict. If $r^*_{\mathrm{co}}(\phi)>0$ then $r^*_{\mathrm{spread}}(\phi)>0$, which gives the tipping points.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.6\textwidth]{figures/fig_key_window.pdf}
+\caption{Shaded: the single-firm window for $n=4$, $k=2$, where pairs give less coverage than both co-located and spread suppliers (Proposition~\ref{prop:n4k2}). Lines: the path $(s,\,xr^*)$ of each network as the shock $\phi=1-s$ grows ($m=1$, $x=0.9$). Dots mark each network's tipping point; the pairs network tips inside the window (Section~\ref{sec:network}).}
+\label{fig:window}
+\end{figure}
+
+\paragraph{The base case.} Take $n=4$, $k=2$, $m=1$, $x=0.9$, and let $A$ be the pairs network (subscript P). At its tipping point the curve $F_A(\cdot;\phi)$ just touches the diagonal, so we locate it by solving $F_A=r$ and $F_A'=1$ together. The pairs network tips at $\phis=0.17054$, with $\rP=0.6778$, $\pP=x\rP=0.6100$ and $\sP=0.8295$.\footnote{Bisecting on $\phi$ to $10^{-6}$ instead gives $\rP=0.6787$: near a tangency, $r$ converges only like the square root of the tolerance, so we solve for the tangency directly.} At $\sP$ the window is $(p_-(\sP),2/3)=(0.4258,0.6667)$, which contains $\pP$, so Corollary~\ref{cor:n4k2} applies. Directly, at $r=\rP$ the spread and co-located maps give $F=0.6964$ and $0.6902$, both above $\rP=0.6778$.
+
+Figure~\ref{fig:window} shows the path. As $\phi$ grows, each network's $(s,p)$ point moves down and to the left. As \cite{ss2026} observed, the cascade drags supplier reliability from $0.9$ to about $0.6$ (here $0.61$), into the window, just as the pairs network tips. Co-located and spread networks tip at the same $s$ (Fact~\ref{fact:extremes}) but at different $p$, because co-located coverage carries an extra factor $s$. 
+
+With two inputs the same base case has no reversal (co-located 0.039, pairs 0.047, spread 0.077, as in \cite[Table 1]{ss2026}): the pairs network now tips at $p\approx0.76$, above the window, and co-location also pays its extra cost per input (Fact~\ref{fact:extremes}).
+
+
+\paragraph{Checking Theorem~\ref{thm:B} on a grid.} We use the grid of \cite{ss2026}: $n\in\{2,4,6,8\}$, $m\in\{1,2,3\}$, $x\in\{0.6,0.7,0.8,0.9,0.95,1\}$ and every $2\le k\le n$, 288 settings. In 110 of them, which we call \emph{active}, some equal-cluster geography has a positive tipping point. For each active setting we compare every pair of equal-cluster geographies $c\mid c'$ ($c$ divides $c'$, so $c'$ refines $c$), 582 comparisons in all. A comparison \emph{reverses} if $\phis_c>\phis_{c'}+10^{-4}$, with tipping points bisected to $10^{-9}$. For every comparison we evaluate the hypothesis of part 2 of Theorem~\ref{thm:B} with $A=c'$ and $B=c$. It holds in 85 comparisons, all of them reversals, certifying at least one reversal in 59 of the 72 reversing settings reported in \cite{ss2026} (Table~\ref{tab:grid}).\footnote{Every passing comparison has a margin of at least $3.8\times10^{-4}$, far above the bisection error in $r$ ($\approx3\times10^{-5}$). In active settings the only failing comparisons within $10^{-4}$ of zero are the $x=1$ window-edge case discussed below, one co-located-versus-spread tie with $m=1$ (Fact~\ref{fact:extremes}), and one non-reversal with tipping points near zero.} As the theorem requires, no comparison passes without reversing; the 59 of 72 measures how often the one-point test suffices. Part 1, being exact, would in principle catch every reversal; we did not evaluate it on the grid.
+
+
+\begin{table}[!htb]
+\centering
+\caption{The one-point test (Theorem~\ref{thm:B}, part 2) on the 110 active settings of the grid $n\in\{2,4,6,8\}$, $m\in\{1,2,3\}$, six values of $x$, all $2\le k\le n$ (288 settings). A comparison is a pair of equal-cluster geographies $c\mid c'$ within one setting.}
+\label{tab:grid}
+\small
+\begin{tabular}{lcc}
+\toprule
+ & Settings & Comparisons\\
+\midrule
+Reversal & 72 & 121\\
+Hypothesis of Theorem~\ref{thm:B} holds & 59 & 85\\
+Hypothesis holds, no reversal & 0 & 0\\
+Reversal, hypothesis fails & 13 & 36\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{What the one-point test misses.} Most of the 36 missed reversals are not borderline: the coverage margin has median $-0.019$ and reaches $-0.12$. In 32 of them the better geography is co-location, and 32 (not necessarily the same) have one input. The theorem compares the two maps at a single point, the finer geography's tipping reliability, but a co-located network survives at a much lower reliability, because the factor $s$ for its one region multiplies all of its coverage. For example, with $n=8$, $k=2$, $m=1$, $x=0.9$, four clusters of two tip at $\phis=0.5422$ with $r=0.5259$. There $F_{\mathrm{co}}(0.5259)=0.4356<0.5259$, so the hypothesis fails. Yet the co-located network still has a fixed point at $r=0.3645$, and it tips later, at $0.5612$; part 1 of Theorem~\ref{thm:B} detects this, because $F_{\mathrm{co}}(\cdot;0.5422)$ rises above the diagonal at lower $r$. One miss, $n=4$, $k=2$, $m=1$, $x=1$, lies exactly on the window's edge: the pairs network tips at $(s,p)=(3/4,2/3)$, where pairs and co-location give equal coverage.
+
+%======================================================================
+\section{Many Suppliers}
+\label{sec:largen}
+Does the reversal fade when firms have many suppliers? Let $n\to\infty$ with $c$ fixed and a fixed share $0<\alpha=k/n<x$ of suppliers needed. A spared cluster then has about $bp$ usable suppliers by the law of large numbers, so the input is covered iff at least $\lceil c\alpha/p\rceil$ clusters are spared:
+\begin{equation}
+\Cov_c(s,p)\to\pi_{j}(s)\ \text{ with } j=\lceil c\alpha/p\rceil,\qquad \pi_j(s)=\Pr[\Bin(c,s)\ge j],
+\label{eq:limit}
+\end{equation}
+and $\pi_j=0$ for $j>c$. Spread suppliers give $\mathbf 1\{sp\ge\alpha\}$. This convergence holds when $c\alpha/p$ is not an integer; at those boundary points, fluctuations of order $\sqrt n$ around $bp$ matter. We therefore treat \eqref{eq:limit} as a \emph{limiting model}, and do not prove that the limit commutes with the fixed-point problem.
+
+\begin{theorem}[Limiting model]\label{thm:largen}
+In the limiting model, the network with $c$ equal clusters keeps $r^*>0$ iff
+\[g_c(s):=\max_{1\le j\le c}\tfrac jc\,\pi_j(s)^m\ \ge\ \alpha/x .\]
+For $2\le c<\infty$ and $0<s<1$, $g_c(s)<s$. Hence every intermediate geography has a strictly smaller tipping point than spread suppliers, whose tipping point is $1-\alpha/x$. For $m=1$ the same holds against co-located suppliers.
+\end{theorem}
+\begin{proof}
+\emph{Condition.} Here $F(r)=\pi_{j(r)}(s)^m$ with $j(r)=\lceil c\alpha/(xr)\rceil$. Since $j(r)$ is non-increasing in $r$, $F$ is non-decreasing, and it takes finitely many values. If $\frac jc\pi_j^m\ge\alpha/x$ for some $j$, let $r_0=\pi_j^m$. Then $c\alpha/(xr_0)\le j$, so $F(r_0)\ge\pi_j^m=r_0$. The iterates $r_{t+1}=F(r_t)$ are then non-decreasing and take finitely many values, so they stop at a fixed point at least $r_0>0$. Conversely, a positive fixed point equals $\pi_J^m$ with $J=\lceil c\alpha/(xr^*)\rceil\le c$, and $J\ge c\alpha/(xr^*)$ is the condition for $j=J$.
+
+\emph{Comparison.} Let $X\sim\Bin(c,s)$. Markov's inequality gives
+\[j\Pr[X\ge j]\le\mathbb E[X]=cs,\] with equality only if $X$ takes no values other than 0 and $j$, which is impossible for $c\ge2$ and $0<s<1$. So $\frac jc\pi_j^m\le\frac jc\pi_j<s$, and $g_c(s)<s$. Spread suppliers survive iff $s\ge\alpha/x$. For $s\le\alpha/x$, $g_c(s)<s\le\alpha/x$. Since $g_c$ is a maximum of polynomials, it is continuous, so $g_c<\alpha/x$ also holds a little above $s=\alpha/x$, and $c$ clusters need a strictly larger $s$. With $m=1$, co-location has $g_1(s)=s$, the same as spread suppliers.
+\end{proof}
+\noindent At the limiting tipping point $c\alpha/p$ is always an integer, but for every larger $s$ the condition of Theorem~\ref{thm:largen} holds with slack (each $\pi_j$ is strictly increasing in $s$), so the limiting tipping point does not depend on how boundary points are treated.
+
+\noindent A spread firm receives, almost surely, the average share $s$ of its suppliers. A clustered firm receives a lumpy share $j/c$ and needs enough lumps, and Markov's inequality says that lumpiness costs. In the limit $\phis_c$ is not monotone in $c$: for $\alpha=0.6$, $m=1$, $x=0.9$, three clusters (0.126) are worse than two (0.184). With $m\ge2$, spread suppliers remain best, but an intermediate $c$ can beat co-location (for $\alpha=0.2$, $m=2$, $x=0.9$: 0.577 for $c=2$ against 0.529 for $c=1$), in line with Fact~\ref{fact:extremes}.
+
+Table~\ref{tab:largen} shows finite $n$ with $\alpha=0.4$, $m=1$, $x=0.9$. The ordering of the limit already holds at $n=10$. The gap between the extremes and two clusters grows from $0.087$ at $n=10$ to $0.195$ at $n=160$, so in this setting adding suppliers at a fixed required share enlarges the gap rather than removing it. If the finite-$n$ values converge to the limit, they do so slowly: at $n=160$ they are still well below it.
+
+\begin{table}[!htb]
+\centering
+\caption{Tipping point $\phis$ as $n$ grows ($k=0.4n$, $m=1$, $x=0.9$). With one input, co-located and spread suppliers coincide (Fact~\ref{fact:extremes}).}
+\label{tab:largen}
+\small
+\begin{tabular}{rrccc}
+\toprule
+$n$ & $k$ & $c=1$ ($=$ spread) & $c=2$ & $c=5$\\
+\midrule
+10 & 4 & 0.329 & 0.242 & 0.292\\
+20 & 8 & 0.361 & 0.218 & 0.280\\
+40 & 16 & 0.398 & 0.226 & 0.282\\
+80 & 32 & 0.432 & 0.247 & 0.291\\
+160 & 64 & 0.461 & 0.266 & 0.304\\
+limit & & 0.556 & 0.333 & 0.365\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+%======================================================================
+\section{Experiments}
+\label{sec:experiments}
+\paragraph{Methods.} We compute tipping points by finding the largest fixed point of \eqref{eq:fp} on a fine grid of $r$, refining it numerically, and bisecting on $\phi$ to $10^{-6}$ ($10^{-9}$ in Table~\ref{tab:grid}; the base case of Section~\ref{sec:network} is solved at the tangency). Below, \emph{one region}, \emph{two regions} and \emph{fully spread} mean $c=1$, $2$ and $n$, and a network \emph{collapses} when it tips.
+
+\paragraph{Simulated networks with cycles.} To test the tree recursion on finite networks with cycles, we also simulate networks in which every firm draws its suppliers from one shared population, so supply chains can loop. For each input, each of a firm's clusters draws its suppliers from a random region. A firm works if its region is not hit and every input has at least $k$ working relationships to working firms. We iterate from ``all working'' to the largest self-consistent working set. Because regions are drawn independently, each pair of a firm's clusters shares a region with probability $1/G$ for $G$ regions; with $G=1000$ and 12 spread clusters this affects about 6.4\% of a firm's inputs. In the tree model, by contrast, a disaster never hits the clusters of several firms at once.
+
+\subsection{How much to diversify}
+Our main setting has $n=12$ suppliers, $k=4$ needed, one input and $x=0.9$; twelve suppliers allow many geographies. Figure~\ref{fig:phic} plots the tipping point against the number of equal clusters. With $k=1$ and one input the curve is flat at 0.9074:\footnote{With $k=m=1$ the collapse is continuous, so these values are accurate only to about $10^{-4}$.} every $c$ refines $c=1$ and is refined by $c=12$, so Proposition~\ref{prop:refine} places each $\phis_c$ between the two ends, which are equal by Fact~\ref{fact:extremes}. With one input and $k\in\{2,3,4\}$ the curve is U-shaped. For $k=4$, $\phis$ is 0.427 with one region, 0.348 with two, 0.353, 0.369 and 0.391 with three, four and six, and 0.427 again when fully spread. With two inputs, co-location is worst for $k\le3$, but for $k=4$ two regions (0.193) are still below one (0.196).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.8\textwidth]{figures/fig_phi_vs_c.pdf}
+\caption{Tipping point against the number of equal supplier clusters $c$ ($n=12$, $x=0.9$; the divisors of 12 are evenly spaced on the axis). Left, one input: with $k\in\{2,3,4\}$, every intermediate $c$ is below both extremes. Right, two inputs: co-location is usually worst, but for $k=4$ two regions are below one.}
+\label{fig:phic}
+\end{figure}
+
+Figure~\ref{fig:amount} moves suppliers to a second region one at a time. With one input, moving 1 to 3 suppliers (fewer than the 4 needed) strictly lowers the working share at every shock the co-located network survives (Corollary~\ref{cor:small} and the remark after it); at $\phi=0.172$, 68.6\% of firms work with one region and 68.4\% with a $9+3$ split. It also lowers the tipping point from 0.427 to 0.362 at a $9+3$ split, the direction Corollary~\ref{cor:small} requires. Once the second region holds at least 4 suppliers, the working share rises, to 79.5\% at an even split, while the tipping point stays near 0.345. With two inputs the tipping point dips from 0.196 to 0.170 and recovers to 0.193 at an even split.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.8\textwidth]{figures/fig_amount.pdf}
+\caption{Moving suppliers from one region to a second ($n=12$, $k=4$, $x=0.9$; one input in blue, two in orange). Left: share of firms working at a moderate shock (half the smallest tipping point across the splits shown; 0.172 for one input). Right: tipping point $\phis$. Shaded: the second region holds fewer than $k$ suppliers (Proposition~\ref{prop:small}, Corollary~\ref{cor:small}).}
+\label{fig:amount}
+\end{figure}
+
+\subsection{Everyday protection versus collapse}
+\label{sec:tradeoff}
+A partial split can still be useful, because it keeps more firms working under small shocks. Figure~\ref{fig:tradeoff} (left) plots the share of firms working against the shock in the main setting. Two regions keep more firms working than one region at every shock we computed up to their own tipping point, 0.348, and then collapse well before one region does (0.427). Full spreading keeps more firms working than one region at every positive shock below its tipping point (Proposition~\ref{prop:spreadco}) and, in our computation, stays above two regions throughout.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.88\textwidth]{figures/fig_tradeoff.pdf}
+\caption{Share of firms working against the shock ($n=12$, $k=4$, $m=1$, $x=0.9$). Lines: solution of \eqref{eq:fp}; dots: medians of 10 simulated cyclic networks (50{,}000 firms, 1{,}000 regions), within 0.0036 of the lines at all 96 simulated points (48 per panel, including $c=4$, not drawn). Left: a hit region loses all its suppliers. Right: each supplier in a hit region fails with probability $\delta=0.8$, and two regions no longer collapse first.}
+\label{fig:tradeoff}
+\end{figure}
+
+To see how far this extends, we compare each partial split ($c\in\{2,3,4,6\}$) with one region in every setting with $n=12$, $x=0.9$, $m\le4$ and a co-located tipping point above 0.005, 29 settings in all. A split \emph{does not hurt} if it is at least as good on both measures: the share of firms working at a moderate shock (half the smaller of the two tipping points) and the tipping point. It is a \emph{trade-off} if it keeps more firms working but tips earlier, and it \emph{hurts} if it is worse on both. Of the 116 comparisons, 73 do not hurt (16 of them with $k=1$, where Proposition~\ref{prop:refine} guarantees it), 32 are trade-offs and 11 hurt; for two regions alone, 12 of 29 do not hurt and 17 trade off or hurt. Using a quarter of the tipping point instead of half changes no classification, and three quarters changes one of the 116.\footnote{With $x=1$ (39 settings), 46 of 156 comparisons are trade-offs and 25 hurt; with $x=0.7$ (18 settings), 18 and 2 of 72; with $n=8$, $x=0.9$ (18 settings), 10 and 2 of 36. The quarter and three-quarter variants reclassify at most three in each.}
+
+Figure~\ref{fig:when} shows two regions. Trade-offs begin at $k=2$ with one input and at $k=4$ or 5 with more inputs. Two regions are worse on both measures once $k\ge6$: for $k\ge7$ this is proved (Corollary~\ref{cor:small} and the remark after it, since each region holds six suppliers, fewer than $k$), and for $k=6$ Corollary~\ref{cor:c2net} applies whenever the two-region network tips with $xr^*<\hat p(12,6)=0.891$, which holds unless $r^*>0.99$. Full spreading is at least as good as one region on both measures (Proposition~\ref{prop:spreadco}); all 104 computed settings (the 29 above plus those in the footnote) confirm this.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.88\textwidth]{figures/fig_when.pdf}
+\caption{Splitting versus keeping all 12 suppliers in one region ($x=0.9$), by suppliers needed $k$ and inputs $m$. Left: two regions. Right: fully spread. $+$: at least as good on both the working share at a moderate shock and the tipping point; $\pm$: more firms working, but collapses sooner; $-$: worse on both. The counts in the text also include $c=3,4,6$, which are not shown.}
+\label{fig:when}
+\end{figure}
+
+\subsection{Robustness}
+\label{sec:robust}
+We relax the model's assumptions one at a time. At its baseline level, each of R1--R4 and R6 reduces exactly to \eqref{eq:fp}; R5 is a simulation. For each we report the base case ($n=4$, $k=2$, $m=1$, $x=0.9$) and, where computed, how many of the 72 grid reversals survive (Table~\ref{tab:robust}, Figure~\ref{fig:robust}).
+
+
+
+\begin{itemize}
+\item \textbf{R1, capacities.} Suppliers have independent Gamma capacities with mean 1 and coefficient of variation (CV) up to 1, and an input is covered if its usable capacity is at least $k-\frac12$, so that with unit capacities (CV 0) the rule is exactly ``at least $k$ suppliers''. In the base case pairs remain strictly worst at every CV we computed below 1 (0 to 0.8; at CV 0.5: 0.113, 0.102, 0.113 for co-located, pairs, spread), and at CV 1 every geography has $\phis=0$. Almost every reversal lost on the grid (all but at most one per CV level) is a setting where every geography collapses at $\phi=0$.
+\item \textbf{R2, partial damage.} Each supplier in a hit region fails with probability $\delta$ instead of 1. In the base case pairs stop being worst between $\delta=0.85$ (0.2043 co-located versus 0.2035 pairs) and $\delta=0.8$, and in the main setting of Figure~\ref{fig:tradeoff} the trade-off is gone at $\delta=0.8$. Across the 116 comparisons above, trade-offs plus hurts fall from 43 to 28, 17 and 3 at $\delta=1$, 0.9, 0.8 and 0.6.
+\item \textbf{R3, unequal clusters.} For $n=4$, a $3+1$ split tips at 0.162, below $2+2$ (0.171), and $2+1+1$ (0.176) is also below both extremes. Over $n\in\{4,6,8\}$, co-location has a positive tipping point in all 110 active settings, so by Corollary~\ref{cor:small} $(n-1,1)$ tips below both extremes in every one of them, as the computation confirms. So once unequal splits are allowed, every active setting has a reversal.
+\item \textbf{R4, mixed geographies.} Firms use a mix of $c=1,2,4$. With one input, the worst mix is all pairs, and every mix other than the two pure extremes (229 of 231 on a 0.05 grid) is below both, including co-located/spread mixtures with no pairs (minimum 0.189); with two inputs, pure co-location is worst.
+\item \textbf{R5, cycles and hubs.} We use the cyclic networks above, with supplier popularity uniform or Pareto with tail index $\tau\in\{2.5,$ $1.5,1.25\}$ (Carvalho et al.\ \cite{cnst2021} report heavy-tailed supplier counts). As in the simulations of \cite{ss2026}, each point uses 40 networks of 20{,}000 firms in 2{,}000 regions, with the tipping point found by bisecting on the number of regions hit (collapse means fewer than 10\% of firms working). Pairs tip at 0.171--0.174 and the other two geographies at 0.195--0.198 (medians), within 0.004 of the tree values 0.171 and 0.195. That paper found that heavy-tailed popularity changes reliability little on layered networks; here we add cycles and look at the reversal itself.
+\item \textbf{R6, correlated shocks.} A firm's $c$ cluster regions are arranged in a closed ring, each adjacent to the next (for $c=2$, each region has one neighbor). Each region is independently the epicenter of a disaster, which also hits each of its ring neighbors with probability $\lambda$; the epicenter probability is chosen so that every region is still hit with probability $\phi$. Spread suppliers lose the most: their tipping point falls to 0.183 at $\lambda=0.1$, already below co-location's 0.1946, and to 0.150 at $\lambda=1$. Pairs rise to 0.195, tying co-location, because at $\lambda=1$ the two regions of a pair are always hit together. Between $\lambda=0.2$ and $0.3$, full spreading becomes the worst geography. Among the 110 active grid settings, reversals rise from 72 to 98 at $\lambda=1$; among these, spread suppliers are the worst geography in 55 and an interior split in the other 43.
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\caption{Robustness. ``Grid'' counts reversals among the 110 active settings of Table~\ref{tab:grid} (72 in the baseline model). CV: coefficient of variation of supplier capacity; $\delta$: probability that a supplier in a hit region fails; $\lambda$: probability that a disaster spills to a neighboring region. R1 and R2 create no new reversals. R3 adds unequal splits, which create a reversal in all 110; R6 raises the count to 98 (26 new).}
+\label{tab:robust}
+\small
+\begin{tabular}{@{}>{\raggedright}p{2.6cm}>{\raggedright}p{2.2cm}>{\raggedright\arraybackslash}p{9.5cm}@{}}
+\toprule
+Relaxation & Reversal & Evidence\\
+\midrule
+R1 capacity & survives (base case, CV${}\le0.8$) & grid 71, 56, 43, 20 at CV 0.1, 0.25, 0.5, 1; losses are almost all settings where every geography collapses\\ \addlinespace
+R2 damage & fragile (base case gone at $\delta\le0.8$) & grid 66, 57, 40, 18 at $\delta$ = 0.95, 0.9, 0.8, 0.6\\ \addlinespace
+R3 unequal & proved (Cor.~\ref{cor:small}) & $(n-1,1)$ below both extremes in all 110\\ \addlinespace
+R4 mixed & survives (base case) & every non-pure mix below both extremes ($m=1$)\\ \addlinespace
+R5 cycles & survives (base case) & simulated $\phis$ within 0.004 of the tree\\ \addlinespace
+R6 correlated & changes & reversals rise to 98 at $\lambda=1$; spread worst in 55, interior split in 43\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_robustness_m1.pdf}
+\caption{Robustness checks in the base case ($n=4$, $k=2$, $m=1$, $x=0.9$): tipping point $\phis$ of co-located, pairs and spread suppliers. R1: against capacity CV. R2: against the probability $\delta$ that a supplier in a hit region fails. R3: unequal cluster sizes. R4: mixtures of $c=1,2,4$ (corners are pure geographies). R5: medians and 95\% bootstrap intervals over 40 cyclic networks per supplier-popularity distribution, with tree values dashed. R6: against the spillover probability $\lambda$. The legend applies to R1, R2, R5 and R6.}
+\label{fig:robust}
+\end{figure}
+
+
+
+These outcomes match the mechanism of Section~\ref{sec:firm}. Soft capacities and cycles leave intact the states in which one spared cluster must supply $k$ (mixed geographies do too, though mixtures of co-located and spread firms alone are also below both extremes, which this mechanism does not explain); partial damage removes them, because a hit cluster often keeps some suppliers; and correlated shocks break the independence behind Proposition~\ref{prop:spreadco}.
+
+%======================================================================
+\FloatBarrier
+\section{Discussion}
+\paragraph{When the reversal matters.} For a single firm, the window covers 15.2\% of a grid on $s\in[0.5,0.99]$, $p\in[0.01,0.99]$, and for $p>2/3$ pairs beat co-location. The reversal matters because a network near its tipping point can have exactly the middling supplier reliability that puts it inside the window, as in our base case. In the two-input base case the pairs network tips outside the window and there is no reversal, though tipping outside the window does not by itself rule one out (Section~\ref{sec:network}). In the model of Elliott et al.\ \cite{egl2022}, firms' investment in relationship strength can hold a network close to its precipice; if real networks sit there, that is where our effect could operate. The pairs tipping point is 12\% below co-location's 0.1946 in the base case, two regions tip 19\% below one region's 0.427 in our $n=12$, $k=4$ setting, and in the setting of Table~\ref{tab:largen} the gap grows with $n$ up to $n=160$, the largest we computed.
+
+\paragraph{Implications for sourcing.} Within the model, three observations follow. First, when $k\ge2$, moving fewer than $k$ suppliers out of the main region never helps: whenever co-location has a positive tipping point, such a split keeps strictly fewer firms working at every shock the co-located network survives and tips strictly earlier (Proposition~\ref{prop:small}, Corollary~\ref{cor:small}). In this model, shifting part of a fixed supplier base to a second region that cannot cover the input alone is worse than not diversifying; adding suppliers there, with $n$ growing, is not covered by this result. Holding at least $k$ is necessary but not sufficient (Figure~\ref{fig:amount}, Theorem~\ref{thm:c2}). Second, a partial split can trade protection against moderate shocks for an earlier collapse: across all partial splits most comparisons show no trade-off (73 of 116, including 16 with $k=1$), but for two regions 17 of 29 trade off or hurt (Section~\ref{sec:tradeoff}). Third, full spreading never loses to co-location while regions fail independently (Proposition~\ref{prop:spreadco}), but when shocks spill between a firm's neighboring supplier regions it can become the worst option (R6).
+
+\paragraph{Limitations.} Our network is a deep tree with symmetric firms, independent relationships and a fixed geography. Simulations with cycles (R5 and one $n=12$ setting) and hubs (R5), and those in \cite{ss2026}, agree with the tree, but we have no proof beyond it. All firms share one geography and one supplier reliability, and clusters sit in distinct, independently hit regions except in R6, which assumes a firm's supplier regions are adjacent. The base-case reversal does not survive partial regional damage with $\delta\le0.8$ (R2), and in the tree a disaster hits one cluster per firm and input; shared exposure across firms appears only in the cyclic simulations. We compare reallocations of a fixed number $n$ of suppliers, not additions; coverage is a hard $k$-of-$n$ threshold; and every region has the same hit probability. Beyond two clusters our window results are numerical, the large-$n$ result is about a limiting model, and parameter values ($x$, $k$, $\phi$) are illustrative rather than calibrated. As proposed in \cite{ss2026}, two next steps are endogenous geography (would firms that weigh everyday losses against rare collapse pick exactly the partial splits that make the network fragile?) and a test on data, which would need each firm's suppliers by input and region rather than its network distance to a disaster.
+
+\paragraph{Conclusion.} When one supplier suffices, refining a firm's regions never hurts; when a firm needs $k\ge2$, a partial split trades states in which every supplier is available for states that depend on one cluster's suppliers, and that is fragile at middling supplier reliability. As a result, relocating at least one but fewer than $k$ suppliers out of the main region tips earlier than both extremes whenever co-location has a positive tipping point, and Theorem~\ref{thm:B} turns the single-firm windows into network reversals whenever the network tips inside them, as our base case does. With independent regions full spreading is never worse than co-location, but spillovers between neighboring supplier regions can make it the worst option.
+
+\section*{AI Use Acknowledgment}
+We used Claude (Anthropic) to help edit drafts, write and test the code for the computations and simulations, check proofs numerically and symbolically, and format this paper. We reviewed the analysis, reran the code, and checked every reported number against its output.
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\end{document}

@@ -94,7 +94,7 @@ def draw(results, m, path):
     r5 = load(results, "r5_cycles.json")
     if r5:
         rows = [s for s in r5["summary"] if s["m"] == m]
-        labels = ["uniform" if s["alpha"] is None else f"α = {s['alpha']}" for s in rows]
+        labels = ["uniform" if s["alpha"] is None else f"τ = {s['alpha']}" for s in rows]
         w = 0.25
         for i, c in enumerate(("4", "2", "1")):
             est = np.array([s["geos"][c]["phi_star_sim"] for s in rows])
@@ -111,7 +111,7 @@ def draw(results, m, path):
         missing(ax[4], "R5")
 
     r6 = load(results, "r6_correlated_shocks.json")
-    level_panel(ax[5], r6, m, "spillover ρ to adjacent regions", "R6 correlated shocks") if r6 \
+    level_panel(ax[5], r6, m, "spillover λ to adjacent regions", "R6 correlated shocks") if r6 \
         else missing(ax[5], "R6")
 
     for a in (ax[0], ax[2], ax[4]):
