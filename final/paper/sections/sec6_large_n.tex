@@ -28,14 +28,14 @@ A spread firm gets the average share $s$ of its suppliers almost surely; an inte
 $\alpha$ & $m$ & $c=1$ & 2 & 3 & 4 & 5 & 10 & 20 & spread\\\midrule
 0.2 & 1 & 0.778 & 0.745 & 0.693 & 0.646 & 0.658 & 0.649 & 0.655 & 0.778\\
 0.4 & 1 & 0.556 & 0.333 & 0.387 & 0.333 & 0.365 & 0.363 & 0.391 & 0.556\\
-0.6 & 1 & 0.333 & 0.184 & 0.126 & 0.151 & 0.151 & 0.148 & 0.176 & 0.333\\
+0.6 & 1 & 0.333 & 0.184 & 0.126 & 0.151 & 0.151 & 0.148 & 0.175 & 0.333\\
 0.2 & 2 & 0.529 & 0.577 & 0.568 & 0.514 & 0.549 & 0.582 & 0.607 & 0.778\\
 0.4 & 2 & 0.333 & 0.239 & 0.274 & 0.261 & 0.281 & 0.313 & 0.354 & 0.556\\\bottomrule
 \end{tabular}
 \caption{Limit tipping points $\phi^*_c$, $x=0.9$ (Track A \texttt{results/large\_n.json}).}\label{tab:limit}
 \end{table}
 
-Table~\ref{tab:limit} shows three features. $\phi^*_c$ is not monotone in $c$: it jumps with the ceiling (at $\alpha=0.4$, $c=2$ and $c=4$ tie at $0.333$ while $c=3$ gives $0.387$). It recovers only slowly, reaching $0.391$ at $c=20$ against $0.556$ for the extremes. And with $m=2$ spread is still best, but an intermediate $c$ can beat co-location ($0.577$ against $0.529$ at $\alpha=0.2$, $c=2$), as Claim~\ref{thm:closed} predicts.
+Table~\ref{tab:limit} shows three features. $\phi^*_c$ is not monotone in $c$: it jumps with the ceiling (at $\alpha=0.4$, $c=2$ and $c=4$ tie at $0.333$ while $c=3$ gives $0.387$). It recovers only slowly, reaching $0.391$ at $c=20$ against $0.556$ for the extremes. And with $m=2$ spread is still best, but an intermediate $c$ can beat co-location ($0.577$ against $0.529$ at $\alpha=0.2$, $c=2$), since with $m\ge2$ co-location already tolerates less than spreading (Claim~\ref{thm:closed}).
 
 \begin{table}[H]\centering\small
 \begin{tabular}{cc|ccc}\toprule

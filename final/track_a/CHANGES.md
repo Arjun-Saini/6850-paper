@@ -26,6 +26,31 @@ Track B's `results/b2_settings.json` has 110 active settings (72 reversals). Tra
 - Section 6, finite-n table: n = 10, c = 2 is 0.242 (`results/large_n.json`: 0.24246), not 0.243; the gap at n = 10 is therefore 0.087, not 0.086.
 - Section 5: the median single-firm margin of the 36 unexplained pairs is −0.019 (`b2_settings.json`), not −0.017.
 
+## 6. Main file, figures, checks and review (Dec 15, second pass)
+Nothing in Arjun's Sections 3 and 7 is drafted, and none of his branches is touched.
+- **`final/paper/main.tex`.** It combines the preamble from `exploratory/paper.tex`, the README's theorem environments, every section in order, and one bibliography: the 11 exploratory entries plus the 6 from `bibitems_track_a.tex`. `\FloatBarrier` (placeins) keeps figures out of the reference list. Five references are not cited by Track A's sections, and a comment lists them for Arjun.
+- **Placeholders.** `sections/sec3_model.tex` and `sections/sec7_experiments.tex` hold only a TODO and the labels the other sections use. §7 also holds the Figure 2 and 3 floats.
+- **Figure 1.** `fig:keywindow` sits in §4, next to its first citation, so replacing §7's text cannot break it.
+- **AI-use note.** `sections/ai_use_note.tex` is a draft, commented out in `main.tex`; the authors fill in the bracketed parts.
+- **Figures 1–3.** `final/paper/make_figures.py` draws `figures/fig_key_window.pdf`, `fig_phi_vs_c.pdf` and `fig_robustness.pdf` (the m = 1 panel) with Track B's own plotting code, from Track B's committed results. It reruns no experiment and writes no results file; checksums of every results file are identical before and after. matplotlib is added to `final/track_a/requirements.txt`.
+- **Numbers.** `final/paper/check_numbers.py` checks the numbers quoted in the abstract and §1, 2, 4, 5, 6, 8 against the results files. Each decimal value must also appear as printed in the section text. Two errors were fixed:
+  - §6, limit table: α = 0.6, m = 1, c = 20 is 0.175 (`large_n.json`: 0.17550), not 0.176.
+  - §5, the missed-pair example: φ\* = 0.5422 and r = 0.5259 belong to four clusters of two (c = 4), not to full spreading. The co-location fixed point there, 0.3645, is recomputed and confirmed. Track B's README has the same mislabel and is left for Arjun.
+- **§4.** Keeps 15.2%. A `% TODO` gives Arjun's 754 / 3,500 (21.5%, narrower p-range, `b1_grid.json`) so he can pick one.
+- **References.** The publisher records confirm EGL (AER 112(8), DOI 10.1257/aer.20210220), CNST (QJE 136(2), 10.1093/qje/qjaa044), DGM (PRL 96, 040601), Ang–Iancu–Swinney (MS 63(8)), Bimpikis–Fearing–Tahbaz-Salehi (OR 66(4)) and Bai–Yun–Chung (IEEE TR 40(1)). Crossref also confirms the first five; Papachristou et al. is arXiv:2303.12660v4, April 2026.
+- **Build.** Tectonic 0.17.0 gives 9 pages with no warnings and no undefined references outside the placeholders. That leaves about 6.8 pages for §3 and §7 (see `final/paper/README.md`).
+- **Independent review** (fresh agent; inputs: the diff, `main.tex`, the PDF and the results files only). Fixed:
+  - the abstract's "never fails to predict one", which read as "no missed reversals";
+  - "orders the networks' collapse points", now stated as the sufficient condition it is (abstract, §5 intro);
+  - §4.3's edge claim, which held only for k ≤ b; it now also states the k > b case, checked against `lemma_a_general.json`;
+  - "pairs", meaning two clusters for general n, in Proposition 1 and Table 1;
+  - §6's "as Claim 2 predicts";
+  - untraceable brute-force grid sizes (36, 981) in §4.1, dropped;
+  - Figure 3 splitting a reference entry;
+  - the AI note's overclaim about the checking script;
+  - two weak checks in the scripts (a vacuous k = 1 check; quoted values not tied to the text).
+  Open items are in `final/paper/README.md` under "Open after review".
+
 ## Tests
-`python3 -m pytest final/track_a/tests exploratory/tests final/track_b/tests` after the merge and these changes: 87 passed, 1 skipped (Dec 15).
+`python3 -m pytest final/track_a/tests exploratory/tests final/track_b/tests` after the merge and these changes: 87 passed, 1 skipped (Dec 15). After section 6's changes (Dec 15, second pass): again 87 passed, 1 skipped, with matplotlib installed (Track B's figure tests need it); `final/paper/check_numbers.py`: 0 failures.
 Rerunning `code/run_all.py` reproduces every committed result; `claim3_refinement.json` and `lemma_a_general.json` differ only in the last floating-point digits (at most 1e-15, from library versions), so the committed files are kept.
