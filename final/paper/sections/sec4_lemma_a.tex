@@ -1,0 +1,54 @@
+% Section 4 (Track A, Kris). Trimmed Dec 15 to fit the 15-page limit.
+% Sources: final/track_a/results/lemma_a_n4k2.json, lemma_a_general.json.
+\section{Lemma A: When Spreading a Little Hurts a Single Firm}\label{sec:lemmaA}
+
+Before the network, consider one firm with $n$ suppliers that needs $k$ of them. Its suppliers sit in $c$ equal clusters of $b=n/c$, each in its own region; each region survives with probability $s$ and each supplier in a surviving region is usable with probability $p$, independently. Write $S_k(N,p)=\Pr[\mathrm{Bin}(N,p)\ge k]$ and let $C_c(s,p)$ be the probability that the input is covered, so co-location gives $C_1=s\,S_k(n,p)$ and full spreading $C_n=S_k(n,sp)$. A geography is \emph{strictly worst} at $(s,p)$ when it covers less than both extremes.
+
+\subsection{The base case in closed form (\texorpdfstring{$n=4$, $k=2$}{n=4, k=2})}
+With $S_2(4,p)=6p^2-8p^3+3p^4$, we have $C_1=s\,S_2(4,p)$, $C_2=s^2S_2(4,p)+2s(1-s)p^2$ and $C_4=S_2(4,sp)$.
+
+\begin{lemmaA}[$n=4$, $k=2$]\label{lem:A}
+Pairs are strictly worse than both extremes exactly when
+\[
+p_-(s)<p<\tfrac23,\qquad p_-(s)=\frac{2}{4s+\sqrt{2s(5s-3)}} .
+\]
+The window is nonempty exactly when $s>s_0=(3-\sqrt3)/2\approx0.634$, and it tends to $(1/3,2/3)$ as $s\to1$.
+\end{lemmaA}
+
+\noindent\emph{Proof.} Upper edge: $C_2-C_1=s(1-s)[2p^2-S_2(4,p)]=s(1-s)\,p^2(2-p)(3p-2)$, negative exactly when $p<2/3$, whatever $s\in(0,1)$.
+Lower edge: $C_2-C_4=s(1-s)\,p^2\,g(s,p)$ with $g(s,p)=3s(1+s)p^2-8sp+2$, so pairs lose to spread exactly when $p$ lies strictly between the roots of $g$. These are real only for $s\ge3/5$; they are $p_-(s)$ and $p_+(s)=(4s+\sqrt{2s(5s-3)})/(3s(1+s))$, and $p_+(s)>2/3$ on $[3/5,1)$, so the binding edges are $p_-(s)$ and $2/3$.
+Opening: the window is nonempty iff $g(s,2/3)=\tfrac23(2s^2-6s+3)<0$, i.e.\ $s>s_0$. $\square$
+
+For example, the window is $(0.448,\,2/3)$ at $s=0.8$ and $(0.381,\,2/3)$ at $s=0.9$. The upper edge comes from a single state: when one region is hit, pairs keep exactly two suppliers and need both (coverage $p^2$), while a co-located firm in the same shock keeps all four or none; below $p=2/3$, two for sure is worth less than a chance at four. Brute force on the model's coverage function reproduces the window over 36 values of $s$ and 981 of $p$, and Track B's grid search matches both edges to about $10^{-15}$ (Figure~\ref{fig:keywindow}).
+
+\subsection{Two clusters, any \texorpdfstring{$n$}{n} and \texorpdfstring{$k$}{k}}
+With $c=2$ the only intermediate state is that exactly one cluster survives, so $C_2-C_1=s(1-s)\bigl[2S_k(b,p)-S_k(n,p)\bigr]$, whose sign does not depend on $s$.
+
+\begin{lemmaR}\label{lem:R}
+For $k\le M<N$, $R(p)=S_k(N,p)/S_k(M,p)$ is strictly decreasing on $(0,1]$, from $\binom{N}{k}/\binom{M}{k}$ as $p\to0$ to $1$ at $p=1$.
+\end{lemmaR}
+
+\noindent\emph{Proof.} $S_k(N,p)$ is the CDF at $p$ of the $k$-th smallest of $N$ uniforms, with density $f_N(t)\propto t^{k-1}(1-t)^{N-k}$. Since $f_N/f_M\propto(1-t)^{N-M}$ is strictly decreasing, $S_k(N,p)>\bigl(f_N(p)/f_M(p)\bigr)S_k(M,p)$, which gives $R'<0$; the limit at $0$ is the ratio of leading coefficients. $\square$
+
+\begin{proposition}[$c=2$]\label{prop:c2}
+For every $s$, pairs lose to co-location exactly when $p<\hat p(n,k)$, the unique root of $2S_k(n/2,p)=S_k(n,p)$. If $k=1$, $R$ starts at $2$, so pairs always beat co-location (Claim~\ref{thm:mono}); if $2\le k\le b$, Vandermonde's identity gives $\binom{2b}{k}>2\binom{b}{k}$, so $R$ crosses $2$ exactly once; if $k>b$, one cluster can never cover the input and pairs always lose.
+\end{proposition}
+
+\begin{table}[H]\centering\small
+\begin{tabular}{cccccc}\toprule
+$n\backslash k$ & 2 & 3 & 4 & 5 & 6\\\midrule
+4 & 0.6667 & & & & \\
+6 & 0.4417 & 0.7881 & & & \\
+8 & 0.3281 & 0.5999 & 0.8401 & & \\
+10 & 0.2606 & 0.4816 & 0.6825 & 0.8704 & \\
+12 & 0.2160 & 0.4017 & 0.5726 & 0.7346 & 0.8909\\\bottomrule
+\end{tabular}
+\caption{The cutoff $\hat p(n,k)$ below which pairs lose to co-location. It falls in $n$ for fixed $k$ (a larger lone cluster is more useful) and rises in $k$ for fixed $n$.}\label{tab:phat}
+\end{table}
+
+\subsection{Other \texorpdfstring{$c$}{c} and how common the window is}
+For $2<c<n$ several intermediate states mix and the sign of $C_c-C_1$ depends on $s$. Its limits are explicit and, by Lemma~R, each has at most one root: as $s\to0$, $(C_c-C_1)/s\to c\,S_k(b,p)-S_k(n,p)$ (root $\hat p_0$); as $s\to1$, $(C_c-C_1)/(1-s)\to c\,S_k(n-b,p)-(c-1)S_k(n,p)$ (root $\hat p_1$). If $k>n-b$, losing any cluster is fatal and $C_c<C_1$ everywhere. Numerically, for $n\in\{6,8,10,12\}$, every divisor $2<c<n$, every $k\le n-b$ and $s\in\{0.6,0.8,0.9,0.95\}$, the co-location edge is a single root between $\hat p_1$ and $\hat p_0$ that moves toward $\hat p_1$ as $s$ rises (for $n=12$, $c=3$, $k=3$: from $0.4055$ to $0.3514$, with $\hat p_1=0.3449$, $\hat p_0=0.5102$). \textbf{We do not prove} that this edge is monotone in $s$ for general $c$; the edge against full spreading is characterized only numerically.
+
+% NOTE for Arjun: 15.2% is Track A's grid (results/lemma_a_general.json); plan.md's grid gives 754 of 3,500
+% (Track B b1_grid.json). Quote only one of the two in the paper.
+On a grid of $s\in[0.5,0.99]$, $p\in[0.01,0.99]$, pairs are strictly worst on 15.2\% of the square for $n=4$, $k=2$; over $k\ge2$, $n\le12$ the share reaches 25.5\% ($n=12$, $c=2$, $k=7$). It is 0 at $k=n$, where every geography needs every supplier, and at $k=1$, where every $c$ refines co-location (Claim~\ref{thm:mono}). Section~\ref{sec:theoremB} shows that the network's own cascade carries it into this window.

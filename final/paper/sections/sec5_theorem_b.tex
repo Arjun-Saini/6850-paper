@@ -1,0 +1,64 @@
+% Section 5 (Track A, Kris). Trimmed Dec 15 to fit the 15-page limit.
+% Sources: final/track_b/results/b2_base_case.json (= final/track_a/results/theorem_b_base_case.json),
+%          final/track_b/results/b2_settings.json, r3_unequal_clusters.json.
+\section{Theorem B: From the Single Firm to the Network}\label{sec:theoremB}
+
+Lemma A compares geographies for one firm at a fixed $(s,p)$. In the network, a cascade raises every firm's supplier failure rate until the network tips. We show that the single-firm comparison at one point on that path, the tipping point of the finer geography, orders the networks' tipping points.
+
+\paragraph{Setting.} For a geography $c$, write the recursion as $F_c(r;\phi)=C_c(1-\phi,\,xr)^m$ on $[0,1]$, with $s=1-\phi$ and $p=xr$. $C_c$ is a polynomial in $(s,p)$, so $F_c$ is jointly continuous with $0\le F_c\le1$, and coverage is non-decreasing in $s$ and $p$ (couple the draws). Let $r^*_c(\phi)$ be the largest fixed point of $F_c(\cdot;\phi)$ and $\phi^*_c=\sup\{\phi:r^*_c(\phi)>0\}$ the network's tipping point.
+
+\begin{lemma}[Comparison]\label{lem:comp}
+If $G$ is continuous on $[0,1]$ with $G\le1$ and $G(a)\ge a$ for some $a$, the largest fixed point of $G$ is at least $a$.
+\end{lemma}
+\noindent\emph{Proof.} $h(r)=G(r)-r$ has $h(a)\ge0\ge h(1)$; apply the intermediate value theorem on $[a,1]$. $\square$
+
+\begin{lemma}[The tipping point is attained]\label{lem:tip}
+$r^*_c(\phi)$ is non-increasing in $\phi$, and $L=\lim_{\phi\uparrow\phi^*_c}r^*_c(\phi)$ satisfies $r^*_c(\phi^*_c)=L=F_c(L;\phi^*_c)$.
+\end{lemma}
+\noindent\emph{Proof.} For $\phi_1<\phi_2$, $F_c(\cdot;\phi_2)\le F_c(\cdot;\phi_1)$, and Lemma~\ref{lem:comp} at $a=r^*_c(\phi_2)$ gives $r^*_c(\phi_1)\ge r^*_c(\phi_2)$, so $L$ exists. Joint continuity gives $F_c(L;\phi^*_c)=L$, so $r^*_c(\phi^*_c)\ge L$, and monotonicity gives the reverse. $\square$
+
+When the collapse is abrupt ($L>0$), the network sits at reliability $r_c:=r^*_c(\phi^*_c)>0$ at its tipping point, where $F_c$ is tangent to the identity. Claim~\ref{thm:abrupt} gives an abrupt collapse for $km\ge2$; we take $L>0$ as a hypothesis and check it numerically in every setting below.
+
+\begin{theoremB}\label{thm:B}
+Let $P$ be a geography with $r_P=r^*_P(\phi^*_P)>0$, and let $s_P=1-\phi^*_P$, $p_P=xr_P$. If a geography $X$ has $C_X(s_P,p_P)>C_P(s_P,p_P)$, then $\phi^*_X>\phi^*_P$, for any number of inputs $m$.
+\end{theoremB}
+\noindent\emph{Proof.} Since $y\mapsto y^m$ is strictly increasing, $F_X(r_P;\phi^*_P)>F_P(r_P;\phi^*_P)=r_P$. By continuity there is $\delta>0$ with $F_X(r_P;\phi)>r_P$ on $[\phi^*_P,\phi^*_P+\delta]$, so Lemma~\ref{lem:comp} gives $r^*_X(\phi)\ge r_P>0$ there and $\phi^*_X\ge\phi^*_P+\delta$. $\square$
+
+The proof uses only continuity and monotonicity of each $F_c$, never equal cluster sizes, so it applies unchanged to unequal clusters. The cascade carries the network along a path in the $(s,p)$ plane; Lemma~A says where on that plane pairs lose, and Theorem~B says that if the pairs path ends there, the pairs network tips first.
+
+\begin{corollary}[$n=4$, $k=2$]\label{cor:pairs}
+If $p_-(s_P)<p_P<2/3$ at the pairs tipping point, then $\phi^*_{\mathrm{pairs}}<\min(\phi^*_{\mathrm{spread}},\phi^*_{\mathrm{co\text{-}located}})$, for any $m$.
+\end{corollary}
+
+\begin{corollary}[Moving one supplier backfires]\label{cor:onemoved}
+Let $n\ge3$, $k\ge2$, and suppose the co-located network tolerates some shock. Moving one supplier to a second region (clusters of $n-1$ and $1$) strictly lowers the tipping point below co-location, for any $m$, and so below both extremes by Claim~\ref{thm:closed}.
+\end{corollary}
+\noindent\emph{Proof.} If the main region is hit, at most one supplier is left, fewer than $k$, so $C_{(n-1)+1}=s[s\,S_k(n,p)+(1-s)S_k(n-1,p)]<s\,S_k(n,p)=C_1$ for $0<s,p<1$. If the split network tolerates no shock the claim is immediate; otherwise its reliability at its tipping point is positive, since $km\ge2$ makes $F(r)=O(r^2)$ near $0$, and the inequality is Theorem~B's hypothesis there. $\square$
+
+\noindent It holds in all 110 of 110 active settings of the unequal-cluster check (R3, Section~\ref{sec:experiments}).
+
+\paragraph{Base case.} Take $n=4$, $k=2$, $m=1$, $x=0.9$ and solve $F=r$, $F'=1$ directly (Table~\ref{tab:basecase}). At the pairs tipping point $s_P=0.8295$, $r_P=0.6778$ and $p_P=0.6100$, inside Lemma~A's window $(0.4258,\,2/3)$. Both other geographies cover a firm better there (co-location by $0.0124$, spread by $0.0186$), and both networks tolerate a larger shock: pairs tolerates about 12\% less. Co-location and spread share the tipping point $0.1946$, as the closed form of Claim~\ref{thm:closed} gives.
+
+\begin{table}[H]\centering\small
+\begin{tabular}{lccc}\toprule
+ & co-located & pairs & spread\\\midrule
+$\phi^*$ & 0.1946 & \textbf{0.1705} & 0.1946\\
+$F_c(r_P)$ at $\phi^*_{\mathrm{pairs}}$ & 0.6902 & 0.6778 ($=r_P$) & 0.6964\\\bottomrule
+\end{tabular}
+\caption{Base case: at the pairs tipping point both other geographies cover a firm better than pairs.}\label{tab:basecase}
+\end{table}
+
+\paragraph{Evidence across the grid.} We test the theorem on the grid of Section~\ref{sec:experiments}: $n\in\{2,4,6,8\}$, $2\le k\le n$, $m\in\{1,2,3\}$, $x\in\{0.6,0.7,0.8,0.9,0.95,1.0\}$, 288 settings, of which 110 have a geography that tolerates a positive shock. A \emph{reversal} is a refinement $c\mid c_2$ with $\phi^*_c>\phi^*_{c_2}+10^{-4}$; tipping points are bisected to $10^{-9}$.
+
+\begin{table}[H]\centering\small
+\begin{tabular}{lcc}\toprule
+ & Settings & Pairs $(c,c_2)$\\\midrule
+Network reversal & 72 & 121\\
+Theorem B's hypothesis holds & 59 & 85\\
+Hypothesis holds, no reversal & \textbf{0} & \textbf{0}\\
+Reversal, hypothesis fails & 13 & 36\\\bottomrule
+\end{tabular}
+\caption{Theorem B on the grid (Track B \texttt{results/b2\_settings.json}).}\label{tab:b2}
+\end{table}
+
+The theorem is never contradicted: in all 85 pairs where the condition holds, the network reverses, explaining 59 of the 72 reversing settings. The condition is sufficient, not necessary. The 36 pairs it misses (in 23 settings, 13 with no explained pair) are mostly not borderline: the margin $C_c-C_{c_2}$ at the tipping point ranges from $-0.00001$ to $-0.12$ (median $-0.019$; 12 of 36 within $0.01$). In 32 the firm has one input, and in 32 the better geography is co-location, which loses the single-point comparison but keeps a positive fixed point at lower reliability. For example, with $n=8$, $k=2$, $m=1$, $x=0.9$, at spread's tipping point $\phi^*=0.5422$, $r=0.5259$ and $F_{\mathrm{co\text{-}located}}(0.5259)=0.4356<r$, yet co-location's largest fixed point there is $0.3645>0$; a comparison at one point cannot see it. One missed pair is exactly on the boundary: for $n=4$, $k=2$, $m=1$, $x=1$, the pairs tipping point is $(s,p)=(3/4,2/3)$, where $C_{\mathrm{co\text{-}located}}=C_{\mathrm{pairs}}$.

@@ -1,0 +1,16 @@
+% DRAFT Section 1 (Track A wrote this for Arjun to adjust; check the Section 7 summary against your results).
+\section{Introduction}\label{sec:intro}
+
+Spreading suppliers across regions is standard resilience advice, and the 2011 Japan earthquake showed how a regional shock travels along supply links \cite{cnst2021}. The intuition comes from settings where one working supplier is enough: then any split reduces the chance that a single regional shock removes them all. Many inputs are different. A plant may need several qualified suppliers at once to meet volume, or a product may need parts from several sources, so a firm needs $k\ge2$ of its $n$ suppliers. We ask whether, in that case, splitting suppliers into a few regional clusters can leave a firm, and the supply network built from such firms, more fragile than either keeping them together or spreading them out fully.
+
+We extend the model of Elliott, Golub, and Leduc \cite{egl2022}, in which reliability is the largest fixed point of a recursion over a deep supply tree and collapses abruptly when relationships weaken. In our version (Section~\ref{sec:model}) each input has $n$ suppliers in $c$ equal regional clusters, a firm needs $k$ of them, and each region is hit independently with probability $\phi$. A geography's tipping point $\phi^*_c$ is the largest shock the network survives.
+
+\paragraph{Results.}
+\begin{itemize}
+\item \textbf{Single firm (Section~\ref{sec:lemmaA}).} With $k=1$ any finer split helps (Claim~\ref{thm:mono}). With $n=4$, $k=2$, pairs are worse than both extremes exactly when supplier reliability $p$ lies in $(p_-(s),\,2/3)$, a window that opens once regions survive with probability $s>0.634$ (Lemma~A). For two clusters and any $(n,k)$ the edge against co-location is a cutoff $\hat p(n,k)$ that does not depend on $s$.
+\item \textbf{Network (Section~\ref{sec:theoremB}).} Theorem~B reduces the network comparison to the single-firm one evaluated at the finer geography's own tipping point. In the base case ($n=4$, $k=2$, $m=1$, $x=0.9$) the pairs network tips at $\phi^*=0.1705$ against $0.1946$ for both extremes. Across 288 settings, 72 of the 110 that survive some shock reverse; the theorem's condition is never contradicted and explains 59.
+\item \textbf{Large $n$ (Section~\ref{sec:largen}).} With a fixed share of suppliers needed, every intermediate geography stays strictly less shock-tolerant than spreading in the formal limit, and for one input than co-location too.
+\item \textbf{Robustness (Section~\ref{sec:experiments}).} The reversal survives noisy capacities, unequal clusters, mixed geographies and supply networks with cycles; it fades when a hit region keeps some suppliers; and under correlated regional shocks full spreading can become the worst choice.
+\end{itemize}
+
+Section~\ref{sec:related} places these results in the literature, and Section~\ref{sec:conclusion} discusses limits and next steps.
