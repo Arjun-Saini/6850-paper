@@ -1,6 +1,6 @@
 % Final paper main file (CS 6850, due Dec 15, 2026, 2:30 pm ET; 15-page limit, strict).
 % Preamble from exploratory/paper.tex plus the theorem environments in README.md. Sections 3 and 7 are
-% placeholders for Arjun (sections/sec3_model.tex, sections/sec7_experiments.tex): replace those files.
+% drafted in this backup version (aryavardhan/final-backup) from the model code and saved results.
 % Figures: python3 final/paper/make_figures.py. Numbers: python3 final/paper/check_numbers.py.
 % Build: cd final/paper && pdflatex main && pdflatex main
 \documentclass[10pt]{article}
@@ -47,8 +47,7 @@
 \cfoot{\small\thepage}
 \renewcommand{\headrulewidth}{0.3pt}
 
-% TODO (Arjun): title.
-\title{\vspace{-2.2em}\Large\bfseries [Title: Arjun to set]}
+\title{\vspace{-2.2em}\Large\bfseries When Spreading Suppliers Hurts:\\ \large Regional Clusters in Supply-Network Cascades}
 \author{Arjun Saini, Aryavardhan Singh}
 \date{}
 
@@ -58,28 +57,22 @@
 \input{sections/abstract}
 \input{sections/sec1_intro}
 \input{sections/sec2_related}
-\input{sections/sec3_model}        % placeholder: Arjun
+\input{sections/sec3_model}
 \input{sections/sec4_lemma_a}
 \input{sections/sec5_theorem_b}
 \input{sections/sec6_large_n}
-\input{sections/sec7_experiments}  % placeholder: Arjun
+\input{sections/sec7_experiments}
 \input{sections/sec8_conclusion}
-% \input{sections/ai_use_note}     % draft AI-use note; authors decide whether to include it
+\input{sections/ai_use_note}
 \FloatBarrier                      % keep figures out of the reference list
 
-% Not cited by Track A's sections (kept for Sections 3 and 7, delete any that stay uncited):
-% centola2007, ek2010, granovetter1978, kempe2003, kleinberg2007.
 \begin{thebibliography}{99}\setlength{\itemsep}{1pt}
 \bibitem{egl2022} M.~Elliott, B.~Golub, and M.~V.~Leduc. Supply network formation and fragility. \emph{American Economic Review}, 112(8):2701--2747, 2022.
 \bibitem{cnst2021} V.~M.~Carvalho, M.~Nirei, Y.~U.~Saito, and A.~Tahbaz-Salehi. Supply chain disruptions: Evidence from the Great East Japan Earthquake. \emph{Quarterly Journal of Economics}, 136(2):1255--1321, 2021.
 \bibitem{dorogovtsev2006} S.~N.~Dorogovtsev, A.~V.~Goltsev, and J.~F.~F.~Mendes. $k$-core organization of complex networks. \emph{Physical Review Letters}, 96:040601, 2006.
 \bibitem{ais2017} E.~Ang, D.~A.~Iancu, and R.~Swinney. Disruption risk and optimal sourcing in multitier supply networks. \emph{Management Science}, 63(8):2397--2419, 2017.
 \bibitem{bft2018} K.~Bimpikis, D.~Fearing, and A.~Tahbaz-Salehi. Multisourcing and miscoordination in supply chain networks. \emph{Operations Research}, 66(4):1023--1039, 2018.
-\bibitem{centola2007} D.~Centola and M.~Macy. Complex contagions and the weakness of long ties. \emph{American Journal of Sociology}, 113(3):702--734, 2007.
 \bibitem{ek2010} D.~Easley and J.~Kleinberg. \emph{Networks, Crowds, and Markets: Reasoning About a Highly Connected World}. Cambridge University Press, 2010.
-\bibitem{granovetter1978} M.~Granovetter. Threshold models of collective behavior. \emph{American Journal of Sociology}, 83(6):1420--1443, 1978.
-\bibitem{kempe2003} D.~Kempe, J.~Kleinberg, and \'E.~Tardos. Maximizing the spread of influence through a social network. In \emph{Proc.\ ACM SIGKDD}, pp.\ 137--146, 2003.
-\bibitem{kleinberg2007} J.~Kleinberg. Cascading behavior in networks: Algorithmic and economic issues. In N.~Nisan et al., eds., \emph{Algorithmic Game Theory}. Cambridge University Press, 2007.
 \bibitem{pra2026} M.~Papachristou, M.~A.~Rahimian, and A.~Azadegan. Structural measures of resilience for supply chains. arXiv:2303.12660v4, 2026.
 % Added by Track A for Section 2 (from bibitems_track_a.tex):
 \bibitem{aot2015} D.~Acemoglu, A.~Ozdaglar, and A.~Tahbaz-Salehi. Systemic risk and stability in financial networks. \emph{American Economic Review}, 105(2):564--608, 2015.

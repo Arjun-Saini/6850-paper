@@ -1,14 +1,34 @@
-% PLACEHOLDER for Arjun's Section 3 (model). Replace this whole file; Track A has not drafted it.
-% TODO (Arjun): write Section 3. Track A's sections expect these labels (rename there if yours differ):
-%   sec:model    this section
-%   thm:abrupt   Claim 1, abrupt collapse for km >= 2   (cited in Sections 2 and 5)
-%   thm:closed   Claim 2, closed forms for spread and co-location; the m = 1 extremes tie, and co-location
-%                tolerates no more than spread for every m (Corollary 2 in Section 5 and Section 6 rely on this)
-%   thm:mono     Claim 3, with k = 1 any refinement helps, stated for single-firm coverage (Sections 1, 2, 4;
-%                Proposition 1 in Section 4 uses it that way)
-% The three claim stubs below only define those labels so main.tex builds; they are not text for the paper.
-\section{Model [placeholder: Arjun's Section 3]}\label{sec:model}
-\textbf{TODO (Arjun): Section 3 goes here.}
-\begin{claim}[placeholder]\label{thm:abrupt}Abrupt collapse for $km\ge2$.\end{claim}
-\begin{claim}[placeholder]\label{thm:closed}Closed forms for spread and co-location.\end{claim}
-\begin{claim}[placeholder]\label{thm:mono}With $k=1$ any refinement helps.\end{claim}
+% Section 3 (backup version, Dec 15): adapted from the exploratory paper's model section (exploratory/paper.tex),
+% generalized to c clusters. Coverage formula as in final/track_b/code/coverage.py (cov) and exploratory/code/model.py.
+\section{Model: \texorpdfstring{$k$-of-$n$}{k-of-n} Sourcing with Regional Shocks}\label{sec:model}
+
+\paragraph{Setup.} We keep the layered random supply tree of \cite{egl2022}. Each firm needs $m$ inputs, has $n$ potential suppliers for each in the layer below, and each supplier relationship works with probability $x$. We make two changes.
+\begin{itemize}
+\item \textbf{$k$-of-$n$ sourcing.} An input is covered only if at least $k$ of its $n$ suppliers are \emph{usable}, meaning the supplier works and so does the relationship. EGL is the case $k=1$.
+\item \textbf{Regional shocks.} A disaster hits each region independently with probability $\phi$ and shuts down every firm in it. A firm's $n$ suppliers for an input form $c$ equal clusters of $b=n/c$ ($c$ divides $n$); suppliers in a cluster share a region, and different clusters are in different regions. We call $c=1$ \emph{co-located}, $c=n$ \emph{spread}, and, for $n=4$, $c=2$ \emph{pairs}.
+\end{itemize}
+Let $r$ be the probability that a firm works given that its own region was not hit, and let $s=1-\phi$. A supplier whose region survived is usable with probability $p=xr$. Write $S_k(N,p)=\Pr[\mathrm{Bin}(N,p)\ge k]$. If $j$ of the $c$ clusters survive, $jb$ suppliers remain, so an input is covered with probability
+\begin{equation}
+C_c(s,p)=\sum_{j=0}^{c}\binom{c}{j}s^j(1-s)^{c-j}\,S_k(jb,p),
+\qquad
+r=F_c(r;\phi):=C_c(1-\phi,\,xr)^m .
+\label{eq:model}
+\end{equation}
+Co-location gives $C_1=s\,S_k(n,p)$ and spreading $C_n=S_k(n,sp)$. As in EGL, the reliability of a deep network is the largest solution $r^*_c(\phi)$ of \eqref{eq:model}, and the share of all firms that work is $s\,r^*_c$. The \emph{tipping point} $\phi^*_c$ is the largest shock at which $r^*_c>0$. For $m=1$ and spread suppliers, \eqref{eq:model} has the form of the $k$-core equation of \cite{dorogovtsev2006} (a core vertex needs $k$ neighbors besides the one it was reached from), so we expect sudden collapse once $k\ge2$.
+
+\begin{claim}[Abrupt collapse]\label{thm:abrupt}
+If $km\ge2$, then as $x$ falls or $\phi$ rises, reliability $r^*$ jumps from a positive value straight to 0. If $k=m=1$, it shrinks to 0 gradually.
+\end{claim}
+\noindent\emph{Proof.} At least $k$ of $n$ suppliers are usable with probability at most $\binom{n}{k}p^k$ (a union bound over groups of $k$), so $F_c(r)\le K r^{km}\le Kr^2$ with $K=\binom{n}{k}^m$. For $0<r<1/K$ this gives $F_c(r)<r$, so reliability is either 0 or at least $1/K$; since $r^*$ moves monotonically with $x$ and $\phi$, it must jump. If $k=m=1$, then for small $r$, $F_c(r)\approx nsx\,r$, the survival recursion of a branching process with mean $nsx$, whose survival probability grows from 0 continuously once $nsx>1$ \cite[\S21.8]{ek2010}. $\square$
+
+\begin{claim}[Spread versus co-located suppliers]\label{thm:closed}
+(a) With spread suppliers, a shock $\phi$ has exactly the effect of weakening every relationship from $x$ to $(1-\phi)x$, so $\phi^*_{\mathrm{spread}}=1-\xc/x$, where $\xc$ is the no-shock critical strength for this $(n,k,m)$. (b) $\phi^*_{\mathrm{co}}=1-(1-\phi^*_{\mathrm{spread}})^{1/m}$. So with one input ($m=1$) the two extremes have the same tipping point, and for every $m$, $\phi^*_{\mathrm{co}}\le\phi^*_{\mathrm{spread}}$, strictly when $m\ge2$ and $0<\phi^*_{\mathrm{spread}}<1$.
+\end{claim}
+\noindent\emph{Proof.} (a) With spread suppliers, $F(r)=S_k(n,sxr)^m$, EGL's recursion with strength $sx$, which keeps a positive fixed point as long as $sx\ge\xc$. (b) Let $G(u)=S_k(n,xu)^m$. Spread suppliers give $r=G(sr)$; multiplying by $s$ and writing $u=sr$ gives $u=sG(u)$. Co-located suppliers give $r=s^mG(r)$. Both are $u=aG(u)$, with $a=s$ for spread and $a=s^m$ for co-location. Raising $a$ raises the right-hand side, so a positive solution exists exactly when $a$ is at least a cutoff $a^*$ that depends only on $G$; hence $1-\phi^*_{\mathrm{spread}}=a^*$ and $(1-\phi^*_{\mathrm{co}})^m=a^*$. $\square$
+
+\begin{claim}[More clusters help when $k=1$]\label{thm:mono}
+If $k=1$, splitting each cluster into smaller ones (from $c$ to $c'$ clusters, $c\mid c'$) never lowers single-firm coverage $C_c(s,p)$, and hence never lowers $r^*$ or $\phi^*$.
+\end{claim}
+\noindent\emph{Proof} (splitting each cluster in two; other splits work the same way). With $k=1$ an input fails only if no surviving supplier is usable. Let $q=1-p$. A cluster of $b$ suppliers provides no usable supplier with probability $\phi+sq^b$, so $C_c=1-(\phi+sq^b)^c$. Splitting each cluster into two halves replaces $\phi+sq^b$ by $(\phi+sq^{b/2})^2$, and by convexity of $y\mapsto y^2$, $(\phi\cdot1+s\,t)^2\le\phi\cdot1^2+s\,t^2$ with $t=q^{b/2}$. So coverage rises at every $(s,p)$, $F_c$ rises pointwise, and so does its largest fixed point. $\square$
+
+\noindent Claim~\ref{thm:mono} fails for $k\ge2$. In the base case $n=4$, $k=2$, $m=1$, $x=0.9$, the extremes share $\phi^*=0.1946$ (Claim~\ref{thm:closed}) while pairs tip at $0.1705$; Sections~\ref{sec:lemmaA}--\ref{sec:largen} explain when and why, and Section~\ref{sec:experiments} tests how widely it holds.

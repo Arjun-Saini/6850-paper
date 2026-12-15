@@ -21,10 +21,10 @@ Opening: the window is nonempty iff $g(s,2/3)=\tfrac23(2s^2-6s+3)<0$, i.e.\ $s>s
 
 For example, the window is $(0.448,\,2/3)$ at $s=0.8$ and $(0.381,\,2/3)$ at $s=0.9$. The upper edge comes from a single state: when one region is hit, pairs keep exactly two suppliers and need both (coverage $p^2$), while a co-located firm in the same shock keeps all four or none; below $p=2/3$, two for sure is worth less than a chance at four. Brute force on the model's coverage function reproduces the window on a fine $(s,p)$ grid (a repository test), and Track B's grid search matches both edges to about $10^{-15}$ (Figure~\ref{fig:keywindow}).
 
-% Figure 1 (Track B's key figure, final/paper/figures/fig_key_window.pdf). TODO (Arjun): caption.
+% Figure 1 (Track B's key figure, final/paper/figures/fig_key_window.pdf; paths from results/b3_paths.json).
 \begin{figure}[t]\centering
 \includegraphics[width=0.55\linewidth]{figures/fig_key_window.pdf}
-\caption{[Placeholder caption, Arjun to write.] Key figure: the single-firm window where pairs are worst, with each geography's network path to its tipping point ($n=4$, $k=2$, $m=1$, $x=0.9$).}\label{fig:keywindow}
+\caption{Shaded: the $(s,p)$ region where pairs give a single firm less coverage than both co-location and spreading (Lemma~A; dashed: its closed-form edges). Lines: each geography's network path $(1-\phi,\,x\,r^*_c(\phi))$ as the shock grows, ending at its tipping point; the pairs network tips inside the window ($n=4$, $k=2$, $m=1$, $x=0.9$).}\label{fig:keywindow}
 \end{figure}
 
 \subsection{Two clusters, any \texorpdfstring{$n$}{n} and \texorpdfstring{$k$}{k}}

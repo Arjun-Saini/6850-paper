@@ -1,4 +1,4 @@
-"""Check the numbers quoted in Track A's paper sections (abstract, Sections 1, 2, 4, 5, 6, 8) against the
+"""Check the numbers quoted in Track A's paper sections (abstract and Sections 1-8) against the
 committed results files. Reads results only; reruns no experiment. The quoted values are listed below by hand;
 each decimal value must also appear, as printed, somewhere in those section files, so an edit to the text that
 is not mirrored here fails. Integer counts are checked against the results but not searched for in the text. One value (Section 5's 0.3645, a largest fixed
@@ -36,8 +36,8 @@ dv = load(*TB, "diversification.json")
 failures = []
 SECTIONS = os.path.join(ROOT, "final", "paper", "sections")
 TEXT = "\n".join(open(os.path.join(SECTIONS, f)).read() for f in
-                 ("abstract.tex", "sec1_intro.tex", "sec2_related.tex", "sec4_lemma_a.tex", "sec5_theorem_b.tex",
-                  "sec6_large_n.tex", "sec8_conclusion.tex"))
+                 ("abstract.tex", "sec1_intro.tex", "sec2_related.tex", "sec3_model.tex", "sec4_lemma_a.tex",
+                  "sec5_theorem_b.tex", "sec6_large_n.tex", "sec7_experiments.tex", "sec8_conclusion.tex"))
 
 
 def check(where, quoted, value, digits=None, tol=None, in_text=True):
@@ -195,6 +195,62 @@ check("S8: worse on both", 11, part["hurts"])
 check("S8: full spreading never worse (all maps, independent shocks)", 0,
       sum(s["fully_spread"]["0.5"]["tradeoff"] + s["fully_spread"]["0.5"]["hurts"]
           for s in dv["summary"] if "delta" not in s["name"]))
+
+# ---- Sections 3 and 7 (backup version: drafted from Track B's code and results)
+def tb(name):
+    return load(*TB, name)
+
+
+check("S3: base case extremes", 0.1946, tp["1"]["phi_star"], 4)
+check("S7: grid settings / active / reversals", (288, 110, 72), (S["settings_k_ge_2"], S["active"], S["reversal"]))
+fc = {(r["m"], r["k"]): r for r in tb("fig_phi_vs_c.json")["rows"]}
+check("S7 Fig 2: m=1, k>=2 every intermediate c below both extremes", True,
+      all(fc[(1, k)]["interior_worst"] == [2, 3, 4, 6] for k in (2, 3, 4)))
+check("S7 Fig 2: k=4 m=1 extremes", 0.427, fc[(1, 4)]["phi_star"]["1"], 3)
+check("S7 Fig 2: k=4 m=1 c=2", 0.348, fc[(1, 4)]["phi_star"]["2"], 3)
+check("S7 Fig 2: k=1 m=1 flat", 0.907, max(fc[(1, 1)]["phi_star"].values()), 3)
+check("S7 Fig 2: k=1 m=1 flat (min)", 0.907, min(fc[(1, 1)]["phi_star"].values()), 3, in_text=False)
+check("S7 Fig 2: m=2, k=1 rises in c", True,
+      all(a < b for a, b in zip(*[[fc[(2, 1)]["phi_star"][c] for c in cs] for cs in (["1", "2", "3", "4", "6"], ["2", "3", "4", "6", "12"])])))
+check("S7 Fig 2: m=2, co-location weakest for k<=3", True,
+      all(min(fc[(2, k)]["phi_star"], key=fc[(2, k)]["phi_star"].get) == "1" for k in (1, 2, 3)))
+check("S7 Fig 2: m=2 k=4 c=2", 0.193, fc[(2, 4)]["phi_star"]["2"], 3)
+check("S7 Fig 2: m=2 k=4 c=1", 0.196, fc[(2, 4)]["phi_star"]["1"], 3)
+r1, r2, r6 = tb("r1_capacity.json"), tb("r2_partial_damage.json"), tb("r6_correlated_shocks.json")
+g = lambda d: {x["level"]: x for x in d["grid_summary"]}
+check("S7 R1 grid reversals", [72, 71, 56, 43, 20], [g(r1)[v]["reversal"] for v in (0.0, 0.1, 0.25, 0.5, 1.0)])
+check("S7 R1 grid active", [110, 110, 94, 75, 39], [g(r1)[v]["active"] for v in (0.0, 0.1, 0.25, 0.5, 1.0)])
+c1 = [c for c in r1["curves"] if c["m"] == 1]
+check("S7 R1 base case: pairs worst at every CV < 1, all 0 at CV 1", True,
+      all(c["interior_worst"] == [2] for c in c1 if c["level"] < 1) and
+      all(v == 0 for c in c1 if c["level"] == 1.0 for v in c["phi_star"].values()))
+check("S7 R2 grid reversals", [72, 66, 57, 40, 18], [g(r2)[v]["reversal"] for v in (1.0, 0.95, 0.9, 0.8, 0.6)])
+c2 = {c["level"]: c for c in r2["curves"] if c["m"] == 1}
+check("S7 R2 base case: pairs worst at 0.85, not at 0.8", (True, False),
+      (c2[0.85]["interior_worst"] == [2], c2[0.8]["interior_worst"] == [2]))
+r3s = r3["summary"]
+check("S7 R3 settings / active / one moved / worst unequal", (270, 110, 110, 72),
+      (r3s["settings"], r3s["active"], r3s["one_moved_below_together"], r3s["worst_is_unequal"]))
+check("S7 R3 3+1", 0.162, r3["base_case"][0]["phi_star"]["3+1"], 3)
+check("S7 R3 2+2", 0.171, r3["base_case"][0]["phi_star"]["2+2"], 3)
+r4 = {s["m"]: s for s in tb("r4_mixed_geographies.json")["summary"]}
+check("S7 R4 worst mix m=1 all pairs, m=2 all co-located", (1.0, 1.0), (r4[1]["worst_mix"]["w2"], r4[2]["worst_mix"]["w1"]))
+check("S7 R4 mixes below both extremes / grid size", (229, 231),
+      (r4[1]["mixes_below_both_extremes"], sum(x["m"] == 1 for x in tb("r4_mixed_geographies.json")["grid"])))
+r5 = tb("r5_cycles.json")
+r5m1 = [s for s in r5["summary"] if s["m"] == 1]
+check("S7 R5 networks per point", 40, r5["params"]["nets"])
+check("S7 R5 pairs low", 0.171, min(s["geos"]["2"]["phi_star_sim"] for s in r5m1), 3)
+check("S7 R5 pairs high", 0.174, max(s["geos"]["2"]["phi_star_sim"] for s in r5m1), 3)
+check("S7 R5 others low", 0.195, min(s["geos"][c]["phi_star_sim"] for s in r5m1 for c in ("1", "4")), 3)
+check("S7 R5 others high", 0.198, max(s["geos"][c]["phi_star_sim"] for s in r5m1 for c in ("1", "4")), 3)
+check("S7 R5 within 0.004 of tree", True,
+      max(abs(gg["phi_star_sim"] - gg["phi_star_tree"]) for s in r5m1 for gg in s["geos"].values()) < 0.004)
+c6 = {c["level"]: c["phi_star"] for c in r6["curves"] if c["m"] == 1}
+check("S7 R6 co-location unaffected", 0.1946, max(v["1"] for v in c6.values()), 4)
+check("S7 R6 spread worst exactly from rho=0.3 on", True,
+      all((min(v, key=v.get) == "4") == (lvl >= 0.3) for lvl, v in c6.items()))
+check("S7 R6 grid interior worst at rho=1 / reversals", (43, 98), (g(r6)[1.0]["interior_worst"], g(r6)[1.0]["reversal"]))
 
 print(f"\n{len(failures)} failure(s)" + (": " + "; ".join(failures) if failures else ""))
 sys.exit(1 if failures else 0)

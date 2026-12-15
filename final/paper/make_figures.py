@@ -51,7 +51,32 @@ def figure2():
 
 
 def figure3():
-    fig_robustness.draw(RESULTS, 1, os.path.join(OUT, "fig_robustness.pdf"))
+    """Track B's panel, with two display fixes applied just before saving (no data changes): in R1 spread and
+    co-location coincide, so spread is redrawn dashed on top; R4's title is raised clear of the 'pairs' label."""
+    real_subplots = fig_robustness.plt.subplots
+
+    def subplots(*args, **kwargs):
+        fig, axes = real_subplots(*args, **kwargs)
+        real_savefig = fig.savefig
+
+        def savefig(*a, **kw):
+            flat = axes.ravel()
+            spread = b3_key_figure.COLORS[4]
+            for line in flat[0].get_lines():                       # R1
+                if line.get_color() == spread:
+                    line.set_linestyle("--")
+                    line.set_zorder(5)
+            flat[3].set_title(flat[3].get_title(), fontsize=8, pad=14)   # R4
+            return real_savefig(*a, **kw)
+
+        fig.savefig = savefig
+        return fig, axes
+
+    fig_robustness.plt.subplots = subplots
+    try:
+        fig_robustness.draw(RESULTS, 1, os.path.join(OUT, "fig_robustness.pdf"))
+    finally:
+        fig_robustness.plt.subplots = real_subplots
 
 
 if __name__ == "__main__":

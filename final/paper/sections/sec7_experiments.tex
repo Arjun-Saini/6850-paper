@@ -1,22 +1,29 @@
-% PLACEHOLDER for Arjun's Section 7 (experiments and robustness R1-R6). Replace the TODO line with your text;
-% Track A has not drafted it. Keep (or move) the two figure floats below; delete one only if you also drop its
-% citations.
-% TODO (Arjun): write Section 7. Track A's sections expect these labels (rename there if yours differ):
-%   sec:experiments  this section (cited in Sections 1, 5, 8)
-% The key figure (Figure 1, fig:keywindow) now sits in Section 4, next to its first citation; write its caption
-% there (sections/sec4_lemma_a.tex). Figures 1-3 are drawn from Track B's results by final/paper/make_figures.py.
-% The floats below are sized so main.tex gives a realistic page count. Captions are placeholders, and fig:phivsc
-% and fig:robustness are labels for you to use or rename. fig_robustness.pdf is the m = 1 panel (Track B's figures/fig_robustness_m1.pdf).
-\section{Experiments and Robustness [placeholder: Arjun's Section 7]}\label{sec:experiments}
-\textbf{TODO (Arjun): Section 7 goes here.}
+% Section 7 (backup version, Dec 15): written from Track B's code and committed results only.
+% Sources (final/track_b/results/): b2_settings.json (grid), fig_phi_vs_c.json (Figure 2), r1_capacity.json,
+% r2_partial_damage.json, r3_unequal_clusters.json, r4_mixed_geographies.json, r5_cycles.json,
+% r6_correlated_shocks.json (Figure 3). Every number is checked by final/paper/check_numbers.py.
+\section{Experiments and Robustness}\label{sec:experiments}
 
+\paragraph{The grid.} We solve \eqref{eq:model} for every $n\in\{2,4,6,8\}$, $2\le k\le n$, $m\in\{1,2,3\}$ and $x\in\{0.6,0.7,0.8,0.9,0.95,1.0\}$: 288 settings, each with every divisor $c$ of $n$ as a geography. Tipping points are found by bisection to $10^{-9}$. In 110 settings some geography tolerates a positive shock, and 72 of these show a reversal, a coarser geography tolerating a larger shock than a finer one (Section~\ref{sec:theoremB}). With $k=1$ no reversal is possible (Claim~\ref{thm:mono}).
+
+\paragraph{How many clusters.} Figure~\ref{fig:phivsc} shows $\phi^*_c$ for $n=12$ and every divisor $c$. With one input and $k\ge2$, every intermediate $c$ tolerates less than both extremes, which tie (Claim~\ref{thm:closed}); for $k=4$ the drop is from $0.427$ to $0.348$ at $c=2$. With $k=1$ the curve is flat at $0.907$ for $m=1$ and rises in $c$ for $m=2$, as Claim~\ref{thm:mono} requires. With two inputs, co-location is weakest for $k\le3$, but for $k=4$ two clusters ($0.193$) still fall below co-location ($0.196$).
 
 \begin{figure}[t]\centering
 \includegraphics[width=0.9\linewidth]{figures/fig_phi_vs_c.pdf}
-\caption{[Placeholder caption, Arjun to write.] Tipping point $\phi^*$ against the number of clusters $c$ ($n=12$, $x=0.9$).}\label{fig:phivsc}
+\caption{Tipping point $\phi^*_c$ against the number of clusters $c$, for $n=12$, $x=0.9$ and $k=1,\dots,4$; left one input, right two. With $k\ge2$ and one input, every intermediate $c$ is below both extremes.}\label{fig:phivsc}
 \end{figure}
+
+\paragraph{Robustness.} We relax the model's assumptions one at a time (Figure~\ref{fig:robustness}). Each relaxation reduces exactly to \eqref{eq:model} at its baseline level, and we report the base case ($n=4$, $k=2$, $m=1$, $x=0.9$) and, where computed, the full grid.
+\begin{itemize}
+\item \textbf{R1, noisy capacities.} Suppliers get i.i.d.\ Gamma capacities with mean 1, and an input is covered when usable capacity reaches $k-\tfrac12$. In the base case pairs stay worst at every coefficient of variation (CV) tested below 1; at CV $=1$ every tipping point is 0. On the grid, reversals go from 72 to 71, 56, 43 and 20 at CV $0.1$, $0.25$, $0.5$, $1$, while the settings that tolerate any shock fall from 110 to 110, 94, 75 and 39.
+\item \textbf{R2, partial damage.} A hit region removes each of its suppliers with probability $\delta$ ($\delta=1$ is our model). The reversal fades: in the base case pairs are worst down to $\delta=0.85$ but not at $0.8$, and grid reversals fall from 72 to 66, 57, 40 and 18 at $\delta=0.95$, $0.9$, $0.8$, $0.6$.
+\item \textbf{R3, unequal clusters.} For every partition of $n\in\{4,6,8\}$ (270 settings, 110 active), clusters of 3 and 1 tip at $0.162$ in the base case, below pairs ($0.171$). Moving one supplier to a second region lowers the tipping point below co-location in all 110 active settings (Corollary~\ref{cor:onemoved}), and in 72 the worst geography has unequal clusters.
+\item \textbf{R4, mixed geographies.} When firms in one network use different geographies, the worst mix with one input is all firms using pairs, and 229 of 231 mixes on a grid of shares tip below both pure extremes. With two inputs the worst mix is all co-located.
+\item \textbf{R5, cycles.} All firms buy from one shared population, so supply chains can loop, with Pareto-tailed supplier popularity. Over 40 simulated networks per point, pairs tip at $0.171$--$0.174$ against $0.195$--$0.198$ for the other geographies, for every popularity tail, within $0.004$ of the tree values.
+\item \textbf{R6, correlated shocks.} Clusters sit on a ring of regions and a hit spills to adjacent regions with probability $\rho$, at the same marginal $\phi$. Co-location is unaffected ($0.1946$), but spreading suffers: from $\rho=0.3$ on, spread is the worst geography in the base case. On the grid, settings where an intermediate geography is worst fall from 72 to 43 at $\rho=1$, but reversals of any kind rise from 72 to 98.
+\end{itemize}
 
 \begin{figure}[t]\centering
 \includegraphics[width=\linewidth]{figures/fig_robustness.pdf}
-\caption{[Placeholder caption, Arjun to write.] Robustness checks R1--R6 for the base case ($m=1$).}\label{fig:robustness}
+\caption{Robustness checks R1--R6 in the base case ($n=4$, $k=2$, $m=1$, $x=0.9$). R5: simulated tipping points with 95\% intervals; dashed lines are the tree values. In R1, spread and co-location coincide (spread drawn on top).}\label{fig:robustness}
 \end{figure}
