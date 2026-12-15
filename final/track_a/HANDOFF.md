@@ -1,5 +1,7 @@
 # CS 6850 Track A: handoff to run 2
 
+> **Superseded (Dec 15, 2026).** This file records the state at the end of run 1 (Nov 17). Current state and every change since are in `CHANGES.md` and `README.md`. Two numbers below were wrong and are corrected in place: the base case is r_P = 0.6778, F_spread(r_P) = 0.6964, F_co-located(r_P) = 0.6902 (not 0.6787 / 0.6975 / 0.6910, which came from a 1e-6 bisection tolerance; plan.md's 0.678 / 0.696 / 0.690 were right), and B2 has 110 active settings, not 109.
+
 Written Tue Nov 17, 2026, late evening ET, by run 1 (Claude Code on the Mac Studio, repo `~/Documents/6850-paper`, branch `aryavardhan/track-a`). Run 2 is planned for after the results freeze (Fri Nov 20). Read this whole file first. The original planning handoff it replaces is in git history (`git show 4f9d223:final/track_a/HANDOFF.md`).
 
 ## Where things stand (end of run 1)
@@ -10,7 +12,7 @@ All Phase 1 theory is done except the evidence part of A4, which waits on Arjun'
 |---|---|---|---|
 | A3 Lemma A, n=4, k=2 | Done | `code/lemma_a_n4k2.py`, `notes/lemma_a_n4k2.md`. Window p₋(s) < p < 2/3, with p₋(s) = 2/(4s + √(2s(5s−3))); it opens at s > (3−√3)/2 | Cross-check vs B1's `cov()` when it lands |
 | A6 Claim 3, any refinement | Done | `code/claim3_refinement.py`, `code/partition_coverage.py`, `notes/claim3_refinement.md`. Proof by the identity φs(1−q^b₁)(1−q^b₂) ≥ 0. Fails for non-nested splits (21 of 43 pairs) | Nothing |
-| A4 Theorem B | **Blocked** (on B2) | `code/theorem_b_base_case.py`, `notes/theorem_b.md`. Proof is complete (Lemmas 1–2 + theorem + corollary). Base case reproduced from code. The condition is **sufficient, not necessary** (m=1, x=1 vs co-located) | Evidence section from B2's 109-setting output, then Done |
+| A4 Theorem B | **Blocked** (on B2); Done Dec 15 | `code/theorem_b_base_case.py`, `notes/theorem_b.md`. Proof is complete (Lemmas 1–2 + theorem + corollary). Base case reproduced from code. The condition is **sufficient, not necessary** (m=1, x=1 vs co-located) | Evidence section from B2's output (110 active settings, not 109), then Done. Done Dec 15: see `notes/theorem_b.md` |
 | A5 Lemma A, general | Done | `code/lemma_a_general.py`, `notes/lemma_a_general.md`. c=2 proved for all (n, k) with an s-free cutoff p̂(n, k); other c: s→0 / s→1 limits + numerics. Monotonicity of the edge in s is numerical only | Cross-check vs B1 grid data |
 | A7 Large-n limit | Done | `code/large_n.py`, `notes/large_n.md`. Formal limit: every intermediate c is strictly worse than spread (Markov), and than co-location when m=1. Finite n up to 160 keeps the ordering; convergence is slow | The swap of limits is not proved; say so in §6 |
 | A2 Citations | Done (Nov 18) | `refs_track_a.bib` (draft location), `notes/citations.md`. All four plan.md [VERIFY] refs verified; two summaries reworded. Added Kuo & Zuo 2003 and Bai–Yun–Chung 1991, both verified (Bai et al. from the PDF the user supplied) | Nothing |
@@ -22,13 +24,13 @@ All Phase 1 theory is done except the evidence part of A4, which waits on Arjun'
 - **Paper layout (open question 1):** Arjun had **not** agreed yet, so Track A writes nothing into `final/paper/`. `refs_track_a.bib` sits in `final/track_a/` until then. Ask the user at the start of run 2 whether Arjun has answered.
 - **A2:** start now, before the freeze (Nov 17).
 - **Tracker:** keep the Track A rows current yourself. Tick a Handoffs box only after the user confirms the item was actually communicated.
-- **Arjun message:** the user sent it on Nov 17. It contained the A3 window formula and file path, the "sufficient, not necessary" heads-up for B2, the plan.md correction (F_spread(r_P) = 0.6975 and F_coloc(r_P) = 0.6910, not 0.696 / 0.690), asks for B2 by Nov 18–19 and the location of `cov()`, and the paper-layout proposal. The Handoffs row "Closed-form window edges (A3)" is ticked.
+- **Arjun message:** the user sent it on Nov 17. It contained the A3 window formula and file path, the "sufficient, not necessary" heads-up for B2, the plan.md correction (F_spread(r_P) = 0.6975 and F_coloc(r_P) = 0.6910, not 0.696 / 0.690; **this correction was itself wrong**, see the banner above: plan.md was right), asks for B2 by Nov 18–19 and the location of `cov()`, and the paper-layout proposal. The Handoffs row "Closed-form window edges (A3)" is ticked.
 
 ## Waiting on others
 
 | From | What | Unblocks |
 |---|---|---|
-| Arjun | B2 109-setting output | A4 → Done; Handoffs row "109-setting results (B2)" |
+| Arjun | B2 output (110 active settings; arrived Dec 1–4) | A4 → Done; Handoffs row "109-setting results (B2)" |
 | Arjun | B1 `cov()` + grid data, and the path where `cov()` lives | Cross-checks for A3/A5; Handoffs rows "cov() function…" and "Grid data…" |
 | Arjun | Answer on the `final/paper/` layout | W2 |
 
@@ -47,7 +49,7 @@ All Phase 1 theory is done except the evidence part of A4, which waits on Arjun'
 ## Task plan for run 2 (in order)
 
 1. **Bring in Arjun's work.**
-   - If B2 has landed: add an "Evidence" section to `notes/theorem_b.md` from B2's output. Count the settings where the pairs tipping point (1 − φ\*_P, x·r_P) lies in the single-firm window (pairs strictly below both extremes there) and compare with where the network reversal occurred. Because the condition is only sufficient, expect reversals outside the window; report how many and how far from the edge. Cite B2's file and do not rerun the 109 settings. Then set A4 to Done and tick Handoffs row 4.
+   - If B2 has landed: add an "Evidence" section to `notes/theorem_b.md` from B2's output. Count the settings where the pairs tipping point (1 − φ\*_P, x·r_P) lies in the single-firm window (pairs strictly below both extremes there) and compare with where the network reversal occurred. Because the condition is only sufficient, expect reversals outside the window; report how many and how far from the edge. Cite B2's file and do not rerun the B2 settings. Then set A4 to Done and tick Handoffs row 4.
    - If B1 has landed: add a test importing Arjun's `cov()` that checks it against `lemma_a_n4k2` and `lemma_a_general`, then tick Handoffs rows 2 and 5. If his `cov()` disagrees with `model.F`, report it to the user and don't fix his code.
 2. **A2 is done** (Nov 18, before run 2). Nothing to do unless W6 asks for the Crossref check of the exploratory paper's references.
 3. **Handoff, Nov 21: a one-sentence framing for the slides** (Handoffs row 7). Draft for the user to approve or edit:
